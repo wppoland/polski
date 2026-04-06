@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-04-06T14:20:37+00:00\n"
+"POT-Creation-Date: 2026-04-06T16:09:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: polski\n"
@@ -1248,6 +1248,57 @@ msgstr ""
 msgid "Zawartość netto"
 msgstr ""
 
+#: config/defaults.php:719
+#, php-format
+msgid "%s kupił(a) %s"
+msgstr ""
+
+#: config/defaults.php:720
+#, php-format
+msgid "%d min temu"
+msgstr ""
+
+#: config/defaults.php:721
+#, php-format
+msgid "%d godz. temu"
+msgstr ""
+
+#: config/defaults.php:726
+msgid "Pytania i odpowiedzi"
+msgstr ""
+
+#: config/defaults.php:727
+msgid "Zadaj pytanie o ten produkt..."
+msgstr ""
+
+#: config/defaults.php:728
+msgid "Zadaj pytanie"
+msgstr ""
+
+#: config/defaults.php:729
+msgid "Odpowiedz"
+msgstr ""
+
+#: config/defaults.php:730
+msgid "Brak pytań. Zadaj pierwsze pytanie!"
+msgstr ""
+
+#: config/defaults.php:738
+msgid "Historia cen"
+msgstr ""
+
+#: config/defaults.php:739
+msgid "Najniższa"
+msgstr ""
+
+#: config/defaults.php:740
+msgid "Najwyższa"
+msgstr ""
+
+#: config/defaults.php:745
+msgid "Często zadawane pytania"
+msgstr ""
+
 #. translators: 1: Required PHP version, 2: Current PHP version
 #: polski.php:67
 #, php-format
@@ -1281,7 +1332,7 @@ msgid "Launch setup wizard"
 msgstr ""
 
 #: src/Admin/AdminPage.php:56
-#: src/Admin/ModulesPage.php:1228
+#: src/Admin/ModulesPage.php:1299
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:22
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:22
 #: src/Compatibility/Elementor/Widgets/SearchWidget.php:22
@@ -1396,6 +1447,7 @@ msgid "Your name"
 msgstr ""
 
 #: src/Admin/AdminPage.php:503
+#: src/Service/ProductQAService.php:173
 msgid "Your email"
 msgstr ""
 
@@ -1991,6 +2043,9 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:69
 #: src/Admin/ModulesPage.php:779
+#: src/Service/LiveCartService.php:78
+#: src/Service/LiveCartService.php:125
+#: src/Service/LiveCartService.php:136
 msgid "Cart"
 msgstr ""
 
@@ -2450,7 +2505,9 @@ msgid "Reason for withdrawal (optional)"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:232
+#: build/blocks/ajax-search/index.js:212
 #: resources/js/blocks/ajax-search/index.js:39
+#: build/blocks/ajax-search/index.js:100
 msgid "Submit button text"
 msgstr ""
 
@@ -3050,17 +3107,33 @@ msgid "Sales and B2B"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:401
+#: build/blocks/ajax-search/index.js:218
 #: resources/js/blocks/ajax-search/index.js:45
+#: build/blocks/ajax-search/index.js:106
 msgid "Minimum characters"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:401
+msgid "Minimum number of characters before search starts. Recommended: 2-3"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:402
+#: build/blocks/ajax-search/index.js:226
 #: resources/js/blocks/ajax-search/index.js:52
+#: build/blocks/ajax-search/index.js:113
 msgid "Results limit"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:402
+msgid "Maximum number of products shown in dropdown. Recommended: 4-8"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:403
 msgid "Query debounce (ms)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:403
+msgid "Delay in milliseconds before sending search request. Lower = faster but more server load"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:404
@@ -3107,7 +3180,9 @@ msgid "Search products"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:413
+#: build/blocks/ajax-search/index.js:200
 #: resources/js/blocks/ajax-search/index.js:28
+#: build/blocks/ajax-search/index.js:89
 msgid "Results label"
 msgstr ""
 
@@ -3123,7 +3198,9 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:415
 #: src/Compatibility/Elementor/Widgets/SearchWidget.php:26
+#: build/blocks/ajax-search/index.js:188
 #: resources/js/blocks/ajax-search/index.js:18
+#: build/blocks/ajax-search/index.js:79
 msgid "Placeholder"
 msgstr ""
 
@@ -3183,6 +3260,7 @@ msgstr ""
 #: src/Admin/ModulesPage.php:651
 #: src/Admin/ModulesPage.php:686
 #: src/Admin/ModulesPage.php:713
+#: src/Admin/ModulesPage.php:1105
 msgid "Show on product page"
 msgstr ""
 
@@ -3250,6 +3328,10 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:457
 msgid "Max number of attributes"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:457
+msgid "How many product attributes to show as filter dropdowns"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:458
@@ -3367,6 +3449,10 @@ msgstr ""
 msgid "Number of columns in list"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:494
+msgid "Number of product columns in grid layout. Recommended: 3-4"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:495
 #: src/Admin/ModulesPage.php:521
 msgid "Label in My Account"
@@ -3435,6 +3521,10 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:523
 msgid "Maximum number of products"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:523
+msgid "Maximum products that can be compared side-by-side. Recommended: 3-5"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:526
@@ -3563,8 +3653,12 @@ msgstr ""
 #: src/Admin/ModulesPage.php:573
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:40
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:66
+#: build/blocks/ajax-filters/index.js:212
+#: build/blocks/product-slider/index.js:235
 #: resources/js/blocks/ajax-filters/index.js:38
 #: resources/js/blocks/product-slider/index.js:53
+#: build/blocks/ajax-filters/index.js:99
+#: build/blocks/product-slider/index.js:114
 msgid "Show price"
 msgstr ""
 
@@ -3679,6 +3773,10 @@ msgstr ""
 msgid "New for how many days"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:610
+msgid "Products published within this many days will show the \"New\" badge"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:611
 msgid "Low stock badge"
 msgstr ""
@@ -3691,6 +3789,10 @@ msgstr ""
 msgid "Low stock threshold"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:613
+msgid "Badge appears when stock quantity is at or below this number"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:614
 msgid "Bestseller badge"
 msgstr ""
@@ -3701,6 +3803,10 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:616
 msgid "Bestseller threshold (sales)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:616
+msgid "Minimum total sales count for the \"Bestseller\" badge to appear"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:621
@@ -3726,6 +3832,10 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:631
 msgid "Shipping tab priority"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:631
+msgid "Lower number = appears earlier. WooCommerce default: Description=10, Reviews=30"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:632
@@ -3770,6 +3880,7 @@ msgid "Product video on the product page, embedded from YouTube, Vimeo, or as a 
 msgstr ""
 
 #: src/Admin/ModulesPage.php:652
+#: src/Admin/ModulesPage.php:1081
 msgid "Position"
 msgstr ""
 
@@ -3814,6 +3925,10 @@ msgstr ""
 
 #: src/Admin/ModulesPage.php:670
 msgid "Zoom scale"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:670
+msgid "Magnification factor on hover. 1.0 = no zoom, 2.0 = double size"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:671
@@ -3993,6 +4108,10 @@ msgstr ""
 msgid "How many pages to auto-load"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:752
+msgid "0 = unlimited. After this many pages, auto-loading stops and shows a manual button"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:757
 msgid "WooCommerce Popup"
 msgstr ""
@@ -4047,7 +4166,9 @@ msgid "Shop and archives"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:780
-#: src/Admin/ModulesPage.php:1098
+#: src/Admin/ModulesPage.php:1169
+#: src/Service/LiveCartService.php:81
+#: src/Service/LiveCartService.php:244
 msgid "Checkout"
 msgstr ""
 
@@ -4055,8 +4176,16 @@ msgstr ""
 msgid "Delay in seconds"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:781
+msgid "How long to wait after page load before showing the popup"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:782
 msgid "Frequency of re-showing (days)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:782
+msgid "After closing, the popup will not appear again for this many days (uses cookie)"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:813
@@ -4196,7 +4325,7 @@ msgstr ""
 #: src/Admin/ModulesPage.php:917
 #: src/Admin/ModulesPage.php:930
 #: src/Admin/ModulesPage.php:1022
-#: src/Admin/ModulesPage.php:1074
+#: src/Admin/ModulesPage.php:1145
 msgid "Tools"
 msgstr ""
 
@@ -4309,6 +4438,7 @@ msgid "Display \"from {price}\" instead of a price range for variable products. 
 msgstr ""
 
 #: src/Admin/ModulesPage.php:971
+#: src/Admin/ModulesPage.php:1131
 msgid "Prices and Omnibus"
 msgstr ""
 
@@ -4372,6 +4502,10 @@ msgstr ""
 msgid "Use SKU as product ID"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:1015
+msgid "Send SKU instead of WooCommerce product ID in ecommerce events"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:1020
 #: src/Service/StockExportService.php:33
 #: src/Service/StockExportService.php:34
@@ -4398,7 +4532,11 @@ msgstr ""
 #: src/Admin/ModulesPage.php:1034
 #: src/Admin/ModulesPage.php:1052
 #: src/Admin/ModulesPage.php:1062
-#: src/Admin/ModulesPage.php:1086
+#: src/Admin/ModulesPage.php:1074
+#: src/Admin/ModulesPage.php:1090
+#: src/Admin/ModulesPage.php:1100
+#: src/Admin/ModulesPage.php:1114
+#: src/Admin/ModulesPage.php:1157
 msgid "Storefront"
 msgstr ""
 
@@ -4410,8 +4548,16 @@ msgstr ""
 msgid "Google Client ID"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:1040
+msgid "From Google Cloud Console > APIs & Services > Credentials"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:1041
 msgid "Google Client Secret"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1041
+msgid "OAuth 2.0 Client Secret from the same credential"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:1042
@@ -4422,12 +4568,24 @@ msgstr ""
 msgid "Facebook App ID"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:1043
+msgid "From Meta for Developers > App Dashboard > Settings > Basic"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:1044
 msgid "Facebook App Secret"
 msgstr ""
 
+#: src/Admin/ModulesPage.php:1044
+msgid "App Secret from the same page"
+msgstr ""
+
 #: src/Admin/ModulesPage.php:1045
 msgid "Auto-register new users"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1045
+msgid "Create WooCommerce accounts automatically on first social login"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:1050
@@ -4453,105 +4611,241 @@ msgid "Manage reviews"
 msgstr ""
 
 #: src/Admin/ModulesPage.php:1072
+msgid "Social Proof Notifications"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1073
+msgid "Floating purchase notifications showing recent orders (\"Jan from Warszawa just bought...\"). Proven to increase conversions by 10-15%. Privacy-aware, AJAX-loaded, configurable position and timing."
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1079
+msgid "Interval between popups (seconds)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1079
+msgid "Time between showing consecutive notifications. Recommended: 6-12"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1080
+msgid "Display duration (seconds)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1080
+msgid "How long each notification stays visible. Recommended: 4-6"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1082
+msgid "Anonymize customer names"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1082
+msgid "Shows \"J. from Warszawa\" instead of full names. Recommended for GDPR"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1083
+msgid "Hide on mobile devices"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1083
+msgid "Disable on small screens to avoid obstructing content"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1088
+msgid "Product Q&A"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1089
+msgid "Amazon-style questions and answers on product pages. Customers ask, anyone answers. Admin email notifications, answer voting, Schema.org QAPage markup for SEO."
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1098
+msgid "Trust Badges"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1099
+msgid "Configurable trust signals on product, cart, and checkout pages: secure payment, fast delivery, returns, quality guarantee. Pure CSS + inline SVG for zero performance impact."
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1106
+msgid "Show on cart"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1107
+msgid "Show on checkout"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1112
+msgid "Live Cart Sidebar"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1113
+msgid "Slide-in cart drawer that opens when a product is added to cart. Shows cart items, subtotal, free shipping progress bar, and quick checkout link. No page reload needed."
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1119
+msgid "Auto-open on add to cart"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1120
+msgid "Show subtotal"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1121
+msgid "Show free shipping progress"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1122
+msgid "Free shipping threshold"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1122
+msgid "Set to 0 to disable progress bar"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1123
+msgid "Panel position"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1123
+msgid "Right"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1123
+msgid "Left"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1124
+msgid "Show background overlay"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1129
+msgid "Price History Chart"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1130
+msgid "Visual SVG sparkline showing price trends over 30/90/180 days on product pages. Uses Omnibus price data. Shows lowest/highest prices. Increases trust and Omnibus transparency."
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1136
+msgid "History period (days)"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1136
+msgid "Show price data from the last N days. Options: 30, 90, or 180"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1137
+msgid "Show min/max prices"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1138
+msgid "Line color"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1138
+msgid "CSS hex color for the chart line, e.g. #0369a1"
+msgstr ""
+
+#: src/Admin/ModulesPage.php:1143
 #: src/Service/OrderExportService.php:32
 #: src/Service/OrderExportService.php:33
 #: src/Service/OrderExportService.php:84
 msgid "Order Export"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1073
+#: src/Admin/ModulesPage.php:1144
 msgid "Export WooCommerce orders to CSV with configurable fields, date range and status filters. 30+ exportable fields including products, customer data, and coupons."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1078
+#: src/Admin/ModulesPage.php:1149
 msgid "Export orders"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1084
+#: src/Admin/ModulesPage.php:1155
 #: src/Service/FaqService.php:39
 #: src/Service/FaqService.php:40
 #: src/Service/FaqService.php:45
 msgid "FAQ"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1085
+#: src/Admin/ModulesPage.php:1156
 msgid "FAQ custom post type with categories and accordion shortcode [polski_faq]. Includes Schema.org FAQPage structured data for SEO rich snippets."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1090
+#: src/Admin/ModulesPage.php:1161
 msgid "Manage FAQ"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1096
+#: src/Admin/ModulesPage.php:1167
 #: src/Service/CustomCheckoutFieldsService.php:431
 msgid "Custom Checkout Fields"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1097
+#: src/Admin/ModulesPage.php:1168
 msgid "Add, modify and reorder checkout fields. Supports text, textarea, select, checkbox, radio, number, email, date and phone types. Fields appear in admin, emails and My Account."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1102
+#: src/Admin/ModulesPage.php:1173
 msgid "Manage fields"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1156
+#: src/Admin/ModulesPage.php:1227
 msgid "Save modules"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1237
+#: src/Admin/ModulesPage.php:1308
 msgid "Configure &darr;"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1249
+#: src/Admin/ModulesPage.php:1320
 msgid "Coming Soon"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1343
+#: src/Admin/ModulesPage.php:1414
 msgid "none"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1377
+#: src/Admin/ModulesPage.php:1448
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1575
+#: src/Admin/ModulesPage.php:1651
 msgid "Compatible Omnibus Extension A"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1576
+#: src/Admin/ModulesPage.php:1652
 msgid "Compatible Omnibus Extension B"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1587
+#: src/Admin/ModulesPage.php:1663
 msgid "detected, data synchronized"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1588
+#: src/Admin/ModulesPage.php:1664
 msgid "not installed"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1603
+#: src/Admin/ModulesPage.php:1679
 msgid "No external Omnibus plugin is installed. Polski uses the built-in price tracking system."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1605
+#: src/Admin/ModulesPage.php:1681
 msgid "External plugin detected. Polski uses its data instead of the built-in system."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1637
+#: src/Admin/ModulesPage.php:1713
 msgid "detected, integration active"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1640
+#: src/Admin/ModulesPage.php:1716
 msgid "install"
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1652
+#: src/Admin/ModulesPage.php:1728
 msgid "No supported checkout and cookies extensions detected. Polski continues to work independently."
 msgstr ""
 
-#: src/Admin/ModulesPage.php:1654
+#: src/Admin/ModulesPage.php:1730
 msgid "Supported checkout, cookies, or product data extensions detected. Polski can adjust integration to the active set."
 msgstr ""
 
@@ -4948,25 +5242,37 @@ msgstr ""
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:26
 #: src/Service/SecurityIncidentService.php:116
 #: src/Service/SecurityIncidentService.php:147
+#: build/blocks/ajax-filters/index.js:188
+#: build/blocks/product-slider/index.js:188
 #: resources/js/blocks/ajax-filters/index.js:18
 #: resources/js/blocks/product-slider/index.js:18
+#: build/blocks/ajax-filters/index.js:79
+#: build/blocks/product-slider/index.js:79
 msgid "Title"
 msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:32
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:60
+#: build/blocks/ajax-filters/index.js:194
+#: build/blocks/product-slider/index.js:229
 #: resources/js/blocks/ajax-filters/index.js:23
 #: resources/js/blocks/product-slider/index.js:48
+#: build/blocks/ajax-filters/index.js:84
+#: build/blocks/product-slider/index.js:109
 msgid "Show title"
 msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:38
+#: build/blocks/ajax-filters/index.js:200
 #: resources/js/blocks/ajax-filters/index.js:28
+#: build/blocks/ajax-filters/index.js:89
 msgid "Show categories"
 msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:39
+#: build/blocks/ajax-filters/index.js:206
 #: resources/js/blocks/ajax-filters/index.js:33
+#: build/blocks/ajax-filters/index.js:94
 msgid "Show brands"
 msgstr ""
 
@@ -4979,7 +5285,9 @@ msgid "Show on-sale"
 msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/FiltersWidget.php:43
+#: build/blocks/ajax-filters/index.js:230
 #: resources/js/blocks/ajax-filters/index.js:53
+#: build/blocks/ajax-filters/index.js:114
 msgid "Show attributes"
 msgstr ""
 
@@ -5005,7 +5313,9 @@ msgid "Product Slider"
 msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:36
+#: build/blocks/product-slider/index.js:197
 #: resources/js/blocks/product-slider/index.js:26
+#: build/blocks/product-slider/index.js:87
 msgid "Related products"
 msgstr ""
 
@@ -5019,7 +5329,9 @@ msgstr ""
 
 #: src/Compatibility/Elementor/Widgets/ProductSliderWidget.php:44
 #: src/Service/StockExportService.php:44
+#: build/blocks/product-slider/index.js:213
 #: resources/js/blocks/product-slider/index.js:34
+#: build/blocks/product-slider/index.js:95
 msgid "Product ID"
 msgstr ""
 
@@ -5246,6 +5558,8 @@ msgid "Added to cart!"
 msgstr ""
 
 #: src/Service/AjaxAddToCartService.php:55
+#: src/Service/LiveCartService.php:80
+#: src/Service/LiveCartService.php:243
 msgid "View cart"
 msgstr ""
 
@@ -5285,6 +5599,14 @@ msgstr ""
 
 #: src/Service/BadgeService.php:109
 msgid "Last items"
+msgstr ""
+
+#: src/Service/BadgeService.php:129
+msgid "Free shipping"
+msgstr ""
+
+#: src/Service/BadgeService.php:135
+msgid "Out of stock"
 msgstr ""
 
 #. translators: %s: checkbox label (stripped of HTML)
@@ -5778,11 +6100,41 @@ msgstr ""
 msgid "Please complete the complaints procedure."
 msgstr ""
 
-#: src/Service/MinimumOrderService.php:69
+#: src/Service/LiveCartService.php:79
+#: src/Service/LiveCartService.php:139
+msgid "Close"
+msgstr ""
+
+#: src/Service/LiveCartService.php:82
+#: src/Service/LiveCartService.php:170
+msgid "Your cart is empty"
+msgstr ""
+
+#: src/Service/LiveCartService.php:83
+#: src/Service/LiveCartService.php:235
+#: src/Service/OrderExportService.php:50
+msgid "Subtotal"
+msgstr ""
+
+#: src/Service/LiveCartService.php:84
+msgid "Free shipping from"
+msgstr ""
+
+#: src/Service/LiveCartService.php:85
+#: src/Service/LiveCartService.php:217
+msgid "You qualify for free shipping!"
+msgstr ""
+
+#: src/Service/LiveCartService.php:225
+#, php-format
+msgid "Add %s for free shipping"
+msgstr ""
+
+#: src/Service/MinimumOrderService.php:86
 msgid "Minimum order value is {min_value}. Current cart value: {current_value}."
 msgstr ""
 
-#: src/Service/MinimumOrderService.php:84
+#: src/Service/MinimumOrderService.php:101
 msgid "Minimum number of items per order is {min_quantity}. Current quantity: {current_quantity}."
 msgstr ""
 
@@ -5820,10 +6172,6 @@ msgstr ""
 
 #: src/Service/OrderExportService.php:49
 msgid "Total"
-msgstr ""
-
-#: src/Service/OrderExportService.php:50
-msgid "Subtotal"
 msgstr ""
 
 #: src/Service/OrderExportService.php:51
@@ -5949,6 +6297,20 @@ msgstr ""
 msgid "from {price}"
 msgstr ""
 
+#. translators: %d: number of days
+#: src/Service/PriceHistoryChartService.php:96
+#, php-format
+msgid "Price history (%d days)"
+msgstr ""
+
+#: src/Service/PriceHistoryChartService.php:106
+msgid "Lowest"
+msgstr ""
+
+#: src/Service/PriceHistoryChartService.php:108
+msgid "Highest"
+msgstr ""
+
 #: src/Service/ProductAuthorService.php:43
 #: src/Service/ProductAuthorService.php:51
 msgid "Authors"
@@ -5987,6 +6349,58 @@ msgstr ""
 msgid "Safety Document"
 msgstr ""
 
+#: src/Service/ProductQAService.php:70
+#, php-format
+msgid "Questions (%d)"
+msgstr ""
+
+#: src/Service/ProductQAService.php:130
+msgid "Store"
+msgstr ""
+
+#: src/Service/ProductQAService.php:139
+msgid "Helpful"
+msgstr ""
+
+#: src/Service/ProductQAService.php:152
+msgid "Write an answer..."
+msgstr ""
+
+#: src/Service/ProductQAService.php:153
+msgid "Answer"
+msgstr ""
+
+#: src/Service/ProductQAService.php:165
+msgid "Ask a question"
+msgstr ""
+
+#: src/Service/ProductQAService.php:170
+msgid "Your question about this product..."
+msgstr ""
+
+#: src/Service/ProductQAService.php:176
+msgid "Ask"
+msgstr ""
+
+#: src/Service/ProductQAService.php:217
+msgid "Customer"
+msgstr ""
+
+#. translators: %s: product name
+#: src/Service/ProductQAService.php:302
+#, php-format
+msgid "New question about: %s"
+msgstr ""
+
+#: src/Service/ProductQAService.php:308
+#, php-format
+msgid "Asked by: %s"
+msgstr ""
+
+#: src/Service/ProductQAService.php:310
+msgid "Answer this question"
+msgstr ""
+
 #: src/Service/QuickViewService.php:75
 #: src/Service/QuickViewService.php:103
 msgid "Loading product..."
@@ -6000,23 +6414,31 @@ msgstr ""
 msgid "Product Quick View"
 msgstr ""
 
-#: src/Service/ReviewRequestService.php:161
+#: src/Service/ReviewRequestService.php:183
 msgid "You have been unsubscribed from review request emails."
 msgstr ""
 
-#: src/Service/ReviewRequestService.php:176
+#: src/Service/ReviewRequestService.php:200
+msgid "We still want to hear from you, {first_name}!"
+msgstr ""
+
+#: src/Service/ReviewRequestService.php:204
+msgid "Hi {first_name}, you have not yet reviewed your recent purchase. Your opinion helps other customers and helps us improve."
+msgstr ""
+
+#: src/Service/ReviewRequestService.php:209
 msgid "How was your purchase? Leave a review"
 msgstr ""
 
-#: src/Service/ReviewRequestService.php:181
+#: src/Service/ReviewRequestService.php:213
 msgid "Hi {first_name}, thank you for your recent purchase. We would love to hear your feedback."
 msgstr ""
 
-#: src/Service/ReviewRequestService.php:192
+#: src/Service/ReviewRequestService.php:225
 msgid "Unsubscribe from review requests"
 msgstr ""
 
-#: src/Service/ReviewRequestService.php:233
+#: src/Service/ReviewRequestService.php:266
 msgid "Leave a review"
 msgstr ""
 
@@ -6492,6 +6914,24 @@ msgstr ""
 msgid "Could not create your account. Please try again."
 msgstr ""
 
+#: src/Service/SocialProofService.php:205
+msgid "just now"
+msgstr ""
+
+#: src/Service/SocialProofService.php:210
+#, php-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Service/SocialProofService.php:215
+#, php-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Service/StockExportService.php:46
 msgid "Product name"
 msgstr ""
@@ -6612,6 +7052,22 @@ msgstr ""
 
 #: src/Service/TabManagerService.php:84
 msgid "Returns and Complaints"
+msgstr ""
+
+#: src/Service/TrustBadgeService.php:44
+msgid "Secure payment"
+msgstr ""
+
+#: src/Service/TrustBadgeService.php:45
+msgid "Fast delivery"
+msgstr ""
+
+#: src/Service/TrustBadgeService.php:46
+msgid "14-day returns"
+msgstr ""
+
+#: src/Service/TrustBadgeService.php:47
+msgid "Quality guarantee"
 msgstr ""
 
 #: src/Service/VerifiedReviewService.php:46
@@ -6750,7 +7206,9 @@ msgid "Cancel"
 msgstr ""
 
 #: templates/checkout/legal-checkboxes.php:51
+#: build/blocks/checkout-legal-checkboxes/index.js:100
 #: resources/js/blocks/checkout-legal-checkboxes/block.js:91
+#: build/blocks/checkout-legal-checkboxes/index.js:91
 msgid "required"
 msgstr ""
 
@@ -6877,125 +7335,175 @@ msgstr ""
 msgid "Bezpieczeństwo produktu (GPSR)"
 msgstr ""
 
+#: build/blocks/ajax-filters/index.js:186
 #: resources/js/blocks/ajax-filters/index.js:16
+#: build/blocks/ajax-filters/index.js:77
 msgid "Filter settings"
 msgstr ""
 
+#: build/blocks/ajax-filters/index.js:218
 #: resources/js/blocks/ajax-filters/index.js:43
+#: build/blocks/ajax-filters/index.js:104
 msgid "Show stock"
 msgstr ""
 
+#: build/blocks/ajax-filters/index.js:224
 #: resources/js/blocks/ajax-filters/index.js:48
+#: build/blocks/ajax-filters/index.js:109
 msgid "Show sale"
 msgstr ""
 
+#: build/blocks/ajax-filters/index.js:240
 #: resources/js/blocks/ajax-filters/index.js:60
+#: build/blocks/ajax-filters/index.js:121
 msgid "Polski AJAX Filters"
 msgstr ""
 
+#: build/blocks/ajax-filters/index.js:242
 #: resources/js/blocks/ajax-filters/index.js:61
+#: build/blocks/ajax-filters/index.js:122
 msgid "Dynamic product filters rendered on the frontend."
 msgstr ""
 
+#: build/blocks/ajax-search/index.js:186
 #: resources/js/blocks/ajax-search/index.js:16
+#: build/blocks/ajax-search/index.js:77
 msgid "Search settings"
 msgstr ""
 
+#: build/blocks/ajax-search/index.js:194
 #: resources/js/blocks/ajax-search/index.js:23
+#: build/blocks/ajax-search/index.js:84
 msgid "Search label"
 msgstr ""
 
+#: build/blocks/ajax-search/index.js:206
 #: resources/js/blocks/ajax-search/index.js:33
+#: build/blocks/ajax-search/index.js:94
 msgid "Show submit button"
 msgstr ""
 
+#: build/blocks/ajax-search/index.js:238
 #: resources/js/blocks/ajax-search/index.js:61
+#: build/blocks/ajax-search/index.js:122
 msgid "Polski AJAX Search"
 msgstr ""
 
+#: build/blocks/ajax-search/index.js:240
 #: resources/js/blocks/ajax-search/index.js:62
+#: build/blocks/ajax-search/index.js:123
 msgid "Dynamic product search form rendered on the frontend."
 msgstr ""
 
+#: build/blocks/checkout-legal-checkboxes/index.js:66
 #: resources/js/blocks/checkout-legal-checkboxes/block.js:53
+#: build/blocks/checkout-legal-checkboxes/index.js:53
 msgid "This field is required."
 msgstr ""
 
+#: build/blocks/product-slider/index.js:186
 #: resources/js/blocks/product-slider/index.js:16
+#: build/blocks/product-slider/index.js:77
 msgid "Slider settings"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:194
 #: resources/js/blocks/product-slider/index.js:23
+#: build/blocks/product-slider/index.js:84
 msgid "Source"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:200
 #: resources/js/blocks/product-slider/index.js:27
+#: build/blocks/product-slider/index.js:88
 msgid "Upsell products"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:203
 #: resources/js/blocks/product-slider/index.js:28
+#: build/blocks/product-slider/index.js:89
 msgid "Sale products"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:206
 #: resources/js/blocks/product-slider/index.js:29
+#: build/blocks/product-slider/index.js:90
 msgid "Featured products"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:216
 #: resources/js/blocks/product-slider/index.js:37
+#: build/blocks/product-slider/index.js:98
 msgid "Optional for related and upsell sliders outside product templates."
 msgstr ""
 
+#: build/blocks/product-slider/index.js:221
 #: resources/js/blocks/product-slider/index.js:41
+#: build/blocks/product-slider/index.js:102
 msgid "Product limit"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:241
 #: resources/js/blocks/product-slider/index.js:58
+#: build/blocks/product-slider/index.js:119
 msgid "Show add to cart"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:251
 #: resources/js/blocks/product-slider/index.js:65
+#: build/blocks/product-slider/index.js:126
 msgid "Polski Product Slider"
 msgstr ""
 
+#: build/blocks/product-slider/index.js:253
 #: resources/js/blocks/product-slider/index.js:66
+#: build/blocks/product-slider/index.js:127
 msgid "Dynamic merchandising slider rendered on the frontend."
 msgstr ""
 
+#: build/blocks/ajax-filters/block.json
 #: resources/js/blocks/ajax-filters/block.json
 msgctxt "block title"
 msgid "Polski AJAX Filters"
 msgstr ""
 
+#: build/blocks/ajax-filters/block.json
 #: resources/js/blocks/ajax-filters/block.json
 msgctxt "block description"
 msgid "Dynamic WooCommerce product filters with archive-safe GET fallback."
 msgstr ""
 
+#: build/blocks/ajax-search/block.json
 #: resources/js/blocks/ajax-search/block.json
 msgctxt "block title"
 msgid "Polski AJAX Search"
 msgstr ""
 
+#: build/blocks/ajax-search/block.json
 #: resources/js/blocks/ajax-search/block.json
 msgctxt "block description"
 msgid "Dynamic AJAX product search form for WooCommerce storefronts."
 msgstr ""
 
+#: build/blocks/checkout-legal-checkboxes/block.json
 #: resources/js/blocks/checkout-legal-checkboxes/block.json
 msgctxt "block title"
 msgid "Legal Checkboxes"
 msgstr ""
 
+#: build/blocks/checkout-legal-checkboxes/block.json
 #: resources/js/blocks/checkout-legal-checkboxes/block.json
 msgctxt "block description"
 msgid "Polish legal compliance checkboxes for checkout."
 msgstr ""
 
+#: build/blocks/product-slider/block.json
 #: resources/js/blocks/product-slider/block.json
 msgctxt "block title"
 msgid "Polski Product Slider"
 msgstr ""
 
+#: build/blocks/product-slider/block.json
 #: resources/js/blocks/product-slider/block.json
 msgctxt "block description"
 msgid "Dynamic merchandising slider for related, upsell, sale, and featured products."
