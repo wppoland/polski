@@ -36,9 +36,12 @@ final class XadesSigner
     /** xmlseclibs takes transforms as raw URIs and defines no constant for this one. */
     private const ENVELOPED = 'http://www.w3.org/2000/09/xmldsig#enveloped-signature';
 
+    /** Not in xmlseclibs either (RFC 6931). */
+    private const ECDSA_SHA256 = 'http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256';
+
     /**
      * @param string $xml            The AuthTokenRequest document.
-     * @param string $privateKeyPem  Signing key, 2048 bit RSA or better.
+     * @param string $privateKeyPem  Signing key: RSA (2048 bit or more) or EC P-256, as the KSeF certificates come.
      * @param string $certificatePem Matching certificate, PEM.
      * @param \DateTimeImmutable|null $signingTime Defaults to now, injectable so tests are deterministic.
      */
@@ -83,7 +86,7 @@ final class XadesSigner
         $signature->setAttribute('Id', self::SIG_ID);
 
         self::appendQualifyingProperties($doc, $signature, $certificatePem, $signingTime);
-        self::addSignedPropertiesReference($doc, $signature, $key);
+        self::addSignedPropertiesReference($doc, $signature, $key, $privateKeyPem);
 
         return (string) $doc->saveXML();
     }
@@ -157,6 +160,7 @@ final class XadesSigner
         \DOMDocument $doc,
         \DOMElement $signature,
         XMLSecurityKey $key,
+        string $privateKeyPem,
     ): void {
         $signedInfo = $doc->getElementsByTagNameNS(self::DS_NS, 'SignedInfo')->item(0);
         $properties = $doc->getElementById(self::PROPS_ID)
@@ -187,6 +191,19 @@ final class XadesSigner
             $doc->createElementNS(self::DS_NS, 'ds:DigestValue', base64_encode(hash('sha256', $canonical, true))),
         );
 
+        // xmlseclibs knows only RSA, so an EC key (KSeF certificates generated as
+        // P-256) is labelled ecdsa-sha256 and signed below in the XML-DSig form,
+        // R || S (RFC 4050), not the DER that openssl_sign returns. KSeF rejects a
+        // P-256 signature labelled rsa-sha256 ("RSA with key size 256 is too small").
+        $ec = \phpseclib3\Crypt\PublicKeyLoader::loadPrivateKey($privateKeyPem);
+        $ec = $ec instanceof \phpseclib3\Crypt\EC\PrivateKey ? $ec->withHash('sha256')->withSignatureFormat('IEEE') : null;
+        if ($ec !== null) {
+            $method = $signedInfo->getElementsByTagNameNS(self::DS_NS, 'SignatureMethod')->item(0);
+            if ($method instanceof \DOMElement) {
+                $method->setAttribute('Algorithm', self::ECDSA_SHA256);
+            }
+        }
+
         // SignedInfo changed, so the signature over it has to be recomputed.
         $signedInfoCanonical = $signedInfo->C14N(true, false);
         $signatureValue = $doc->getElementsByTagNameNS(self::DS_NS, 'SignatureValue')->item(0);
@@ -195,7 +212,7 @@ final class XadesSigner
             throw new \RuntimeException('No SignatureValue element to update.');
         }
 
-        $signatureValue->nodeValue = base64_encode($key->signData($signedInfoCanonical));
+        $signatureValue->nodeValue = base64_encode($ec !== null ? (string) $ec->sign($signedInfoCanonical) : $key->signData($signedInfoCanonical));
     }
 
     private static function findById(\DOMDocument $doc, string $id): ?\DOMElement
