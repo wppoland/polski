@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, zwroty
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.0
+Stable tag: 1.59.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -421,6 +421,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.1 =
+* Fixed: KSeF login with an EC (P-256) certificate, the kind KSeF issues: the XAdES signature is now declared as ECDSA-SHA256 in the XML-DSig R||S form instead of RSA, which the production API rejected.
 
 = 1.59.0 =
 * Added: "Send invoices to KSeF" bulk action on the orders list, for a backlog after an outage or after adding a certificate.
