@@ -34,6 +34,7 @@ foreach (['XMLSecurityDSig', 'XMLSecurityKey', 'XMLSecEnc'] as $class) {
     require $root . "vendor/robrichards/xmlseclibs/src/{$class}.php";
 }
 require $root . 'vendor/robrichards/xmlseclibs/src/Utils/XPath.php';
+require $root . 'vendor/autoload.php'; // phpseclib, for the EC signature.
 require $root . 'src/KSeF/V2/AuthTokenRequest.php';
 require $root . 'src/KSeF/V2/XadesSigner.php';
 
@@ -169,6 +170,30 @@ check(
     'changing the signing time breaks the properties digest, so the XAdES half is really covered',
     $ttProps instanceof DOMElement
         && $storedPropsDigest !== base64_encode(hash('sha256', $ttProps->C14N(true, false), true)),
+);
+
+// --- EC P-256 key (how KSeF issues its certificates) --------------------------
+
+$ecKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+$ecCert = openssl_csr_sign(openssl_csr_new(['commonName' => 'EC test'], $ecKey), null, $ecKey, 1);
+openssl_pkey_export($ecKey, $ecKeyPem);
+openssl_x509_export($ecCert, $ecCertPem);
+$ecSigned = XadesSigner::sign($plain, $ecKeyPem, $ecCertPem, new DateTimeImmutable('2026-08-10T09:00:00Z'));
+$ecDoc = new DOMDocument();
+$ecDoc->loadXML($ecSigned);
+$ecXp = new DOMXPath($ecDoc);
+$ecXp->registerNamespace('ds', DS_NS);
+$ecRaw = (string) base64_decode((string) $ecXp->query('//ds:SignatureValue')->item(0)?->nodeValue, true);
+
+check(
+    'an EC key is declared as ecdsa-sha256, not rsa-sha256',
+    $ecXp->query('//ds:SignatureMethod[@Algorithm="http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256"]')->length === 1,
+);
+check('the EC signature is R || S, 64 bytes (XML-DSig form, not DER)', strlen($ecRaw) === 64);
+check(
+    'and it verifies over SignedInfo with the certificate key',
+    \phpseclib3\Crypt\PublicKeyLoader::loadPublicKey($ecCertPem)->withHash('sha256')->withSignatureFormat('IEEE')
+        ->verify((string) $ecXp->query('//ds:SignedInfo')->item(0)?->C14N(true, false), $ecRaw),
 );
 
 echo "\n{$checks} checks, {$failures} failed\n";
