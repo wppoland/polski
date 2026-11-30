@@ -2,6 +2,9 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.59.1 =
+* Fixed: KSeF login with an EC (P-256) certificate, the kind KSeF issues: the XAdES signature is now declared as ECDSA-SHA256 in the XML-DSig R||S form instead of RSA, which the production API rejected.
+
 = 1.59.0 =
 * Added: "Send invoices to KSeF" bulk action on the orders list, for a backlog after an outage or after adding a certificate.
 * Added: "Download XML" in the order's KSeF box: the FA(3) document as sent, or as it would be sent.
