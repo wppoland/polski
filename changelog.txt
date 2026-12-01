@@ -2,6 +2,11 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.59.2 =
+* Fixed: Polish translation gaps. About 300 strings had no Polish translation in the bundled language file, so a shop that loads the plugin's own translations saw English, for example the cookie settings button and the blocked map or video placeholder. Customer-facing wording for withdrawal, deposit, parcel lockers and VAT IDs was corrected along the way.
+* Fixed: an embed whose closing iframe tag follows a line break no longer leaves a stray closing tag after the consent placeholder.
+* Changed: the security contact paragraph now says we confirm a report within 24 hours on working days.
+
 = 1.59.1 =
 * Fixed: KSeF login with an EC (P-256) certificate, the kind KSeF issues: the XAdES signature is now declared as ECDSA-SHA256 in the XML-DSig R||S form instead of RSA, which the production API rejected.
 

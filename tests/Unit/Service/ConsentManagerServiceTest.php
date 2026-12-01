@@ -75,4 +75,13 @@ final class ConsentManagerServiceTest extends TestCase
 
         self::assertSame($html, $result);
     }
+
+    public function testFilterContentEmbedsConsumesClosingTagAfterWhitespace(): void
+    {
+        $html = "<iframe src=\"https://www.google.com/maps/embed?pb=1\" width=\"600\">\n</iframe><p>After</p>";
+        $result = $this->service->filterContentEmbeds($html);
+
+        self::assertStringContainsString('Google Maps', $result);
+        self::assertStringNotContainsString('</iframe>', $result);
+    }
 }
