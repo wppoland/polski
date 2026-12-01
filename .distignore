@@ -81,3 +81,11 @@ glotpress-import/
 # Release gate marker, never part of the plugin
 RELEASE-BLOCKED
 tools
+
+# Session notes and agent config never ship.
+/HANDOFF.md
+/CLAUDE.md
+/AGENTS.md
+/.claude
+/.agents
+/.cursor
