@@ -345,7 +345,7 @@ final class ConsentManagerService implements HasHooks
         }
 
         return (string) preg_replace_callback(
-            '/<iframe\s+([^>]*?)src=["\']([^"\']+)["\']([^>]*?)>(?:<\/iframe>)?/is',
+            '/<iframe\s+([^>]*?)src=["\']([^"\']+)["\']([^>]*?)>(?:\s*<\/iframe>)?/is',
             [$this, 'replaceEmbedWithBlocker'],
             $content,
         );
