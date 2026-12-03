@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.2
+Stable tag: 1.59.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -421,6 +421,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.3 =
+* Fixed: pressing Escape while the cookie banner is open declines consent only when focus is inside the banner. Before, Escape anywhere on the page, for example to close the site menu or a mobile drawer, rejected all optional cookies and left the menu open.
 
 = 1.59.2 =
 * Fixed: Polish translation gaps. About 300 strings had no Polish translation in the bundled language file, so a shop that loads the plugin's own translations saw English, for example the cookie settings button and the blocked map or video placeholder. Customer-facing wording for withdrawal, deposit, parcel lockers and VAT IDs was corrected along the way.

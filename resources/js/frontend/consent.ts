@@ -341,7 +341,9 @@ class ConsentBanner {
 	}
 
 	private onKeydown(e: KeyboardEvent): void {
-		if (this.el.hasAttribute('hidden')) {
+		// Only keys pressed inside the banner: Escape in a site menu or drawer
+		// must close that menu, not decline consent.
+		if (this.el.hasAttribute('hidden') || !this.el.contains(document.activeElement)) {
 			return;
 		}
 
