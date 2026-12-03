@@ -41,6 +41,7 @@ jobs:
           node-version: '20'
       - run: npm install
       - run: npm run build
+      - run: node tests/consent-escape-check.mjs
       - run: vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=2G
 
   phpcs:
