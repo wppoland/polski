@@ -1,6 +1,6 @@
 === Polski for WooCommerce ===
 Contributors: motylanogha
-Tags: faktury, jpk, ksef, gpsr, zwroty
+Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
 Stable tag: 1.59.2
