@@ -51,6 +51,7 @@ final class AdminPage implements Bootable, HasHooks
         add_action('admin_post_polski_complete_wizard', [$this, 'handleWizardCompletion']);
         add_action('admin_post_' . self::ADMIN_FEEDBACK_ACTION, [$this, 'handleAdminFeedbackSubmit']);
         add_action('admin_init', [$this, 'setHiddenPageTitle']);
+        add_action('admin_init', [$this, 'addPrivacyPolicyContent']);
 
         // "Settings" link on plugins page.
         add_filter('plugin_action_links_' . plugin_basename(PLUGIN_FILE), [$this, 'addPluginActionLinks']);
@@ -1597,5 +1598,24 @@ final class AdminPage implements Bootable, HasHooks
             echo '<li><a href="' . esc_url(admin_url('admin.php?page=' . $item['slug'])) . '">' . esc_html($item['title']) . '</a></li>';
         }
         echo '</ul>';
+    }
+
+    /**
+     * Adds a pointer to the plugin's privacy notice to the Privacy Policy guide.
+     */
+    public function addPrivacyPolicyContent(): void
+    {
+        if (! function_exists('wp_add_privacy_policy_content')) {
+            return;
+        }
+
+        wp_add_privacy_policy_content(
+            'Polski for WooCommerce',
+            wp_kses_post(wpautop(sprintf(
+                /* translators: %s: link to the privacy notice */
+                __('What this plugin stores and sends is described at %s.', 'polski'),
+                '<a href="https://plogins.com/polski/privacy/">plogins.com/polski/privacy/</a>',
+            ))),
+        );
     }
 }

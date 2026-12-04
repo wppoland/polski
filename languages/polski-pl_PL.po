@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Plugins - Polski for WooCommerce - Stable (latest "
 "release)\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/polski\n"
-"POT-Creation-Date: 2026-12-01T21:19:48+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:52:30+00:00\n"
 "PO-Revision-Date: 2026-08-14 09:02:35+0000\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -195,8 +195,7 @@ msgstr ""
 msgid "Set up <a href=\"%s\">shipping zones</a> for deliveries in Poland."
 msgstr "Skonfiguruj <a href=\"%s\">strefy wysyłki</a> dla dostaw w Polsce."
 
-#. translators: %s is the WooCommerce product edit URL for Polski product
-#. data.
+#. translators: %s is the WooCommerce product edit URL for Polski product data.
 #: config/defaults.php:51
 #, php-format
 msgid ""
@@ -2111,8 +2110,7 @@ msgstr "Strony prawne"
 msgid "Published on %s"
 msgstr "Opublikowane na %s"
 
-#. translators: 1: number of configured legal pages, 2: total number of
-#. required legal pages.
+#. translators: 1: number of configured legal pages, 2: total number of required legal pages.
 #: src/Admin/AdminPage.php:1134
 #, php-format
 msgid "%1$d of %2$d ready"
@@ -3752,8 +3750,7 @@ msgstr ""
 msgid "Your own VAT number"
 msgstr "Twój numer VAT"
 
-#. translators: %s: the shop's VAT number built from its company NIP, e.g.
-#. PL5260250274
+#. translators: %s: the shop's VAT number built from its company NIP, e.g. PL5260250274
 #: src/Admin/ModulesPage.php:247
 #, php-format
 msgid ""
@@ -10942,8 +10939,7 @@ msgstr "Numer"
 msgid "Select to copy"
 msgstr "Zaznacz, aby skopiować"
 
-#. translators: 1: offline mode (offline24, offline, awaryjny), 2: deadline
-#. date and time, or "not known yet".
+#. translators: 1: offline mode (offline24, offline, awaryjny), 2: deadline date and time, or "not known yet".
 #: src/KSeF/Admin/KSeFOrderBox.php:318
 #, php-format
 msgid "Issued offline (%1$s). Send to KSeF by: %2$s."
@@ -11870,8 +11866,7 @@ msgstr "XML faktury nie ma NIP sprzedawcy albo daty wystawienia."
 msgid "KOD II could not be signed with the Offline certificate key."
 msgstr "Nie udało się podpisać KODU II kluczem certyfikatu Offline."
 
-#. translators: 1: invoice number, 2: deadline date and time, 3: KSeF status,
-#. 4: link to the order or invoice list.
+#. translators: 1: invoice number, 2: deadline date and time, 3: KSeF status, 4: link to the order or invoice list.
 #: src/KSeF/KSeFSyncService.php:407
 #, php-format
 msgid "%1$s, deadline %2$s, status %3$s: %4$s"
@@ -11913,8 +11908,7 @@ msgstr ""
 "Zapisany XML faktury offline nie zgadza się już z KODEM I na fakturze, więc "
 "nie został wysłany. Sprawdź kolumnę ksef_xml w bazie danych."
 
-#. translators: 1: KSeF environment the offline invoice was issued for, 2: the
-#. one the job was for.
+#. translators: 1: KSeF environment the offline invoice was issued for, 2: the one the job was for.
 #: src/KSeF/KSeFSyncService.php:617
 #, php-format
 msgid ""
@@ -11924,8 +11918,7 @@ msgstr ""
 "Tę fakturę offline wystawiono dla KSeF %1$s i tam prowadzą jej kody QR, więc "
 "nie trafi do %2$s. Przełącz sklep z powrotem na %1$s, żeby ją wysłać."
 
-#. translators: 1: KSeF environment the invoice was queued for, 2: the one the
-#. store is set to now.
+#. translators: 1: KSeF environment the invoice was queued for, 2: the one the store is set to now.
 #: src/KSeF/KSeFSyncService.php:630
 #, php-format
 msgid ""
@@ -11952,8 +11945,7 @@ msgstr ""
 msgid "No KSeF certificate is configured, so the status cannot be checked."
 msgstr "Nie skonfigurowano certyfikatu KSeF, więc nie można sprawdzić statusu."
 
-#. translators: 1: KSeF environment the invoice was sent to, 2: the one the
-#. store is set to now.
+#. translators: 1: KSeF environment the invoice was sent to, 2: the one the store is set to now.
 #: src/KSeF/KSeFSyncService.php:792
 #, php-format
 msgid ""
@@ -12024,8 +12016,7 @@ msgstr ""
 "KSeF wygląda na niedostępny, więc faktura czeka w kolejce i jest wysyłana "
 "ponownie co godzinę, przez najwyżej dwa dni."
 
-#. translators: 1: KSeF environment the corrected invoice went to, 2: the one
-#. this correction is for.
+#. translators: 1: KSeF environment the corrected invoice went to, 2: the one this correction is for.
 #: src/KSeF/KSeFSyncService.php:1079
 #, php-format
 msgid ""
@@ -13570,8 +13561,7 @@ msgstr "Data:"
 msgid "(*) Delete as appropriate."
 msgstr "(*) Niepotrzebne skreślić."
 
-#. translators: %s: lookup page URL where the consumer can file an online
-#. withdrawal declaration
+#. translators: %s: lookup page URL where the consumer can file an online withdrawal declaration
 #: src/Service/AnnexGeneratorService.php:146
 #, php-format
 msgid ""
@@ -14486,8 +14476,7 @@ msgstr "Oznacz jako rozwiązane"
 msgid "Discount"
 msgstr "Rabat"
 
-#. translators: 1: energy efficiency class, e.g. B. 2: best class of the
-#. scale. 3: worst class of the scale.
+#. translators: 1: energy efficiency class, e.g. B. 2: best class of the scale. 3: worst class of the scale.
 #: src/Service/EnergyLabelService.php:55
 #, php-format
 msgid ""
@@ -17021,8 +17010,7 @@ msgstr "[Polski] Wniosek o odstąpienie #%d zakończony."
 msgid "[Polski] Withdrawal request #%1$d rejected by %2$s."
 msgstr "[Polski] Wniosek o odstąpienie #%1$d odrzucony przez %2$s."
 
-#. translators: %s: free-text reason (customer-supplied for filing, operator-
-#. supplied for rejection)
+#. translators: %s: free-text reason (customer-supplied for filing, operator-supplied for rejection)
 #. translators: %s: reason for the correction
 #: src/Service/WithdrawalService.php:514 src/Service/WithdrawalService.php:575
 #: templates/invoice/document.php:75
@@ -18357,6 +18345,12 @@ msgid ""
 msgstr ""
 "Dynamiczny suwak merchandisingowy dla produktów powiązanych, sprzedaży "
 "dodatkowej, promocyjnych i wyróżnionych."
+
+#. translators: %s: link to the privacy notice
+#: src/Admin/AdminPage.php:1616
+#, php-format
+msgid "What this plugin stores and sends is described at %s."
+msgstr ""
 
 #~ msgid ""
 #~ "Automatic detection of orders that may require KSeF invoicing based on "
