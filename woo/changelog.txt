@@ -1,5 +1,8 @@
 *** Polski for WooCommerce Changelog ***
 
+2026-12-04 - version 1.59.7
+* Fix - Guest wishlist and comparison lists saved only against a cookie are deleted after 6 months, and cookie banner choices with no user account after 12 months. Checkout consents stay with their order.
+
 2026-12-04 - version 1.59.6
 * Tweak - Tested with WooCommerce 11.3.
 
