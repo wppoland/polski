@@ -420,6 +420,12 @@ Admin feedback and deactivation answers stay in WordPress.
 8. Wishlist, comparison and quick view on the product list.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
+== Privacy ==
+
+Polski stores consent decisions (with an anonymised IP address and user agent), withdrawal declarations, invoices, wishlist, comparison and waitlist entries and similar records in your WordPress database, sets cookies for consent, wishlist, comparison, social sign-in and guest withdrawals, and contacts outside services only for modules you configure, such as VIES, GUS, NBP, KSeF, InPost, Google or Facebook sign-in and tracking tags.
+
+Full details: [plogins.com/polski/privacy/](https://plogins.com/polski/privacy/)
+
 == Changelog ==
 
 = 1.59.4 =

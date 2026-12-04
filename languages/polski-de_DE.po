@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Polski for WooCommerce 1.24.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/polski\n"
-"POT-Creation-Date: 2026-11-28T08:54:10+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:52:30+00:00\n"
 "PO-Revision-Date: 2026-06-19T14:40:07+00:00\n"
 "Last-Translator: motylanogha <szatkowski.mariusz@gmail.com>\n"
 "Language-Team: German <de@li.org>\n"
@@ -3517,9 +3517,9 @@ msgid ""
 "shortcode, with Schema.org FAQPage structured data that matches the visible "
 "questions."
 msgstr ""
-"Ermöglicht das Erstellen eines Abschnitts mit häufig gestellten Fragen. Wenn"
-" diese Option aktiviert ist, kannst du FAQs mit Kategorien hinzufügen und "
-"sie als Akkordeon-Shortcode auf jeder Seite platzieren, mit strukturierten "
+"Ermöglicht das Erstellen eines Abschnitts mit häufig gestellten Fragen. Wenn "
+"diese Option aktiviert ist, kannst du FAQs mit Kategorien hinzufügen und sie "
+"als Akkordeon-Shortcode auf jeder Seite platzieren, mit strukturierten "
 "Schema.org-FAQPage-Daten, die zu den sichtbaren Fragen passen."
 
 #: src/Admin/ModulesPage.php:181
@@ -10693,22 +10693,22 @@ msgstr ""
 msgid "Correct"
 msgstr ""
 
-#: src/KSeF/Admin/KSeFOrderBox.php:397
+#: src/KSeF/Admin/KSeFOrderBox.php:396
 msgid "Refunds without a correction invoice"
 msgstr "Erstattungen ohne Korrekturrechnung"
 
 #. translators: 1: refund ID, 2: refunded amount with currency.
-#: src/KSeF/Admin/KSeFOrderBox.php:403
+#: src/KSeF/Admin/KSeFOrderBox.php:402
 #, php-format
 msgid "Refund #%1$d (%2$s)"
 msgstr "Erstattung #%1$d (%2$s)"
 
-#: src/KSeF/Admin/KSeFOrderBox.php:409
+#: src/KSeF/Admin/KSeFOrderBox.php:408
 msgid "Issue the VAT invoice first; the correction refers to it."
 msgstr ""
 "Stelle zuerst die MwSt.-Rechnung aus; die Korrektur bezieht sich auf sie."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:412
+#: src/KSeF/Admin/KSeFOrderBox.php:411
 msgid ""
 "This refund is an amount only, with no items, so no correction can be built "
 "from it. Refund by item quantities instead."
@@ -10716,11 +10716,11 @@ msgstr ""
 "Diese Erstattung ist nur ein Betrag ohne Positionen, daher lässt sich keine "
 "Korrektur daraus erstellen. Erstatte stattdessen nach Artikelmengen."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:417
+#: src/KSeF/Admin/KSeFOrderBox.php:416
 msgid "Create correction"
 msgstr "Korrektur erstellen"
 
-#: src/KSeF/Admin/KSeFOrderBox.php:418
+#: src/KSeF/Admin/KSeFOrderBox.php:417
 msgid ""
 "Issue a correction invoice for this refund. With automatic sending on, it "
 "goes to KSeF right after its invoice."
@@ -10729,27 +10729,27 @@ msgstr ""
 "automatischem Versand geht sie direkt nach ihrer Rechnung an KSeF."
 
 #. translators: %s: KSeF status label, for example Accepted.
-#: src/KSeF/Admin/KSeFOrderBox.php:497
+#: src/KSeF/Admin/KSeFOrderBox.php:496
 #, php-format
 msgid "KSeF status refreshed: %s."
 msgstr "KSeF-Status aktualisiert: %s."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:508
+#: src/KSeF/Admin/KSeFOrderBox.php:507
 msgid "KSeF has not issued a UPO for this invoice yet."
 msgstr "KSeF hat für diese Rechnung noch kein UPO ausgestellt."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:552
+#: src/KSeF/Admin/KSeFOrderBox.php:551
 msgid "No refund was chosen."
 msgstr "Es wurde keine Erstattung gewählt."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:556
+#: src/KSeF/Admin/KSeFOrderBox.php:555
 msgid ""
 "This invoice was already corrected without a refund (rate, buyer, lines or "
 "date), so a refund correction built from the order would start from the "
 "wrong lines. Issue this refund as a correction in KSeF by hand."
 msgstr ""
 
-#: src/KSeF/Admin/KSeFOrderBox.php:564
+#: src/KSeF/Admin/KSeFOrderBox.php:563
 msgid ""
 "The correction invoice could not be created. Check that the refund belongs "
 "to this order and lists refunded items, not an amount only."
@@ -10759,12 +10759,12 @@ msgstr ""
 "einen Betrag."
 
 #. translators: %s: correction invoice number.
-#: src/KSeF/Admin/KSeFOrderBox.php:569
+#: src/KSeF/Admin/KSeFOrderBox.php:568
 #, php-format
 msgid "Correction invoice %s created."
 msgstr "Korrekturrechnung %s erstellt."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:591
+#: src/KSeF/Admin/KSeFOrderBox.php:590
 msgid ""
 "You are not allowed to do this, or the link has expired. Go back to the "
 "order and try again."
@@ -10772,12 +10772,12 @@ msgstr ""
 "Du darfst das nicht tun, oder der Link ist abgelaufen. Gehe zurück zur "
 "Bestellung und versuche es erneut."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:597 src/KSeF/KSeFSyncService.php:141
+#: src/KSeF/Admin/KSeFOrderBox.php:596 src/KSeF/KSeFSyncService.php:141
 #: src/KSeF/KSeFSyncService.php:227 src/KSeF/KSeFSyncService.php:436
 msgid "Invoice not found."
 msgstr "Rechnung nicht gefunden."
 
-#: src/KSeF/Admin/KSeFOrderBox.php:629
+#: src/KSeF/Admin/KSeFOrderBox.php:628
 msgid "KSeF:"
 msgstr "KSeF:"
 
@@ -17855,6 +17855,12 @@ msgid ""
 msgstr ""
 "Dynamischer Merchandising-Slider für verwandte, Upsell-, Verkaufs- und "
 "vorgestellte Produkte."
+
+#. translators: %s: link to the privacy notice
+#: src/Admin/AdminPage.php:1616
+#, php-format
+msgid "What this plugin stores and sends is described at %s."
+msgstr ""
 
 #~ msgid ""
 #~ "Automatic detection of orders that may require KSeF invoicing based on "
