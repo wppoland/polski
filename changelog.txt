@@ -2,6 +2,9 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.59.7 =
+* Fixed: guest wishlist and comparison lists, saved only against a cookie, are now deleted after 6 months, and consent log rows with no user account after 12 months (change it with the polski/consent_log/retention_months filter). A daily job does it.
+
 = 1.59.6 =
 * Tested with WooCommerce 11.3.
 

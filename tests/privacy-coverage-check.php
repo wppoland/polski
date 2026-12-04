@@ -5,7 +5,7 @@
  *
  * existing-checked: tests/datalayer-consent-check.php - same standalone stub style, different subject.
  *
- * The privacy service must register an exporter and an eraser for the waitlist,
+ * The privacy service prunes user-less guest rows daily, and must register an exporter and an eraser for the waitlist,
  * DSA reports, wishlist and comparison tables, delete (or for DSA reports,
  * anonymise) in batches of 100 and report done only on a short batch.
  */
@@ -41,6 +41,14 @@ namespace {
     function add_filter()
     {
     }
+    function add_action()
+    {
+    }
+    function apply_filters($h, $v)
+    {
+        return $v;
+    }
+    const MONTH_IN_SECONDS = 2592000;
 
     final class FakeDb
     {
@@ -60,6 +68,9 @@ namespace {
         public function query(string $q): int
         {
             $this->queries[] = $q;
+            if ($this->affected === 1000 && count($this->queries) >= 4) {
+                return 0;
+            }
 
             return $this->affected;
         }
@@ -101,6 +112,19 @@ namespace {
     $r = $svc->eraseTable('wishlist', 'a@example.com');
     $check(count($wpdb->queries) === $n && $r['done'], 'wishlist: guest email without account touches nothing');
     $check($svc->exportTable('compare', 'a@example.com')['done'] === true, 'export without match is empty and done');
+
+    // Retention prune: user-less rows only, each table with its own cutoff, batched.
+    $wpdb->queries = [];
+    $wpdb->affected = 0;
+    $svc->pruneAnonymousRows();
+    $check(count($wpdb->queries) === 3, 'prune runs one delete per table when nothing is left');
+    foreach (['wishlist_items', 'compare_items', 'consent_log'] as $i => $tbl) {
+        $check(str_contains($wpdb->queries[$i], "DELETE FROM 'wp_polski_$tbl' WHERE user_id IS NULL AND created_at < '"), "prune $tbl: guest rows only, by age");
+    }
+    $wpdb->queries = [];
+    $wpdb->affected = 1000;
+    $svc->pruneAnonymousRows();
+    $check(count($wpdb->queries) > 3, 'prune repeats while batches are full');
 
     exit($fail ? 1 : 0);
 }
