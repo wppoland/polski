@@ -296,6 +296,20 @@ final class ConsentManagerService implements HasHooks
         return $out;
     }
 
+    /**
+     * Category Google's own tags (gtag.js, GTM) must wait for, or null when they may load at once:
+     * no banner, or Consent Mode is on and signals the choice to Google instead. Same rule as
+     * gateKnownTracker(), for tags printed directly rather than enqueued.
+     */
+    public function googleTagCategory(): ?string
+    {
+        if (! ModulesPage::isModuleEnabled('consent_manager') || ! empty($this->getSettings()['google_consent_mode'])) {
+            return null;
+        }
+
+        return in_array('analytics', $this->enabledCategories(), true) ? 'analytics' : null;
+    }
+
     /** script_loader_tag: an enqueued script from a known tracker host waits for its category. */
     public function gateKnownTracker(string $tag, string $handle, string $src): string
     {

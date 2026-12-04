@@ -31,6 +31,10 @@ final class DataLayerService implements HasHooks
      */
     private array $pageItems = [];
 
+    public function __construct(private ConsentManagerService $consent)
+    {
+    }
+
     public function registerHooks(): void
     {
         if (! ModulesPage::isModuleEnabled('datalayer')) {
@@ -92,14 +96,18 @@ final class DataLayerService implements HasHooks
         $ga4Id = $this->getSettings()['ga4_measurement_id'] ?? '';
 
         if (! empty($ga4Id)) {
-            wp_print_script_tag([
-                'src' => 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4Id),
-                'async' => true,
-            ]);
-            wp_print_inline_script_tag(
-                'function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",'
-                . wp_json_encode($ga4Id) . ');',
-            );
+            $src = 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4Id);
+            $js = 'function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",'
+                . wp_json_encode($ga4Id) . ');';
+            $category = $this->consent->googleTagCategory();
+            if ($category !== null) {
+                // Inert until the visitor grants the category; the banner script activates it.
+                echo ConsentManagerService::gateSrc($category, $src) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside gateSrc().
+                echo ConsentManagerService::gateScript($category, $js) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static JS plus a JSON-encoded ID.
+                return;
+            }
+            wp_print_script_tag(['src' => $src, 'async' => true]);
+            wp_print_inline_script_tag($js);
         }
     }
 
@@ -114,10 +122,14 @@ final class DataLayerService implements HasHooks
             return;
         }
 
-        wp_print_inline_script_tag(
-            "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',"
-            . wp_json_encode($containerId) . ');',
-        );
+        $js = "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',"
+            . wp_json_encode($containerId) . ');';
+        $category = $this->consent->googleTagCategory();
+        if ($category !== null) {
+            echo ConsentManagerService::gateScript($category, $js) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static JS plus a JSON-encoded ID.
+            return;
+        }
+        wp_print_inline_script_tag($js);
     }
 
     /**
@@ -127,7 +139,8 @@ final class DataLayerService implements HasHooks
     {
         $containerId = $this->getSettings()['gtm_container_id'] ?? '';
 
-        if (empty($containerId)) {
+        // The noscript iframe cannot wait for consent, so it is left out while GTM is gated.
+        if (empty($containerId) || $this->consent->googleTagCategory() !== null) {
             return;
         }
 
