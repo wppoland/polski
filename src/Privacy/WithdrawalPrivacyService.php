@@ -6,6 +6,7 @@ namespace Polski\Privacy;
 defined('ABSPATH') || exit;
 
 use Polski\Contract\HasHooks;
+use Polski\Enum\CheckboxContext;
 use Polski\Repository\ConsentLogRepository;
 use Polski\Repository\WithdrawalRepository;
 
@@ -75,6 +76,36 @@ final class WithdrawalPrivacyService implements HasHooks
     {
         add_filter('wp_privacy_personal_data_exporters', [$this, 'registerExporters']);
         add_filter('wp_privacy_personal_data_erasers', [$this, 'registerErasers']);
+        add_action('polski_daily_maintenance', [$this, 'pruneAnonymousRows']);
+    }
+
+    /**
+     * Retention for rows that carry no user and no email, so no export or erase
+     * request can ever reach them: guest wishlist and comparison rows (cookie
+     * lifetime, 6 months) and consent log rows keyed by session only (12 months,
+     * filterable). Runs on the daily maintenance event.
+     */
+    public function pruneAnonymousRows(): void
+    {
+        global $wpdb;
+
+        $months = max(1, (int) apply_filters('polski/consent_log/retention_months', 12));
+        $jobs = [
+            'polski_wishlist_items' => 6,
+            'polski_compare_items' => 6,
+            'polski_consent_log' => $months,
+        ];
+
+        foreach ($jobs as $table => $age) {
+            $cutoff = gmdate('Y-m-d H:i:s', time() - $age * MONTH_IN_SECONDS);
+            do {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table.
+                // Only cookie banner choices age out of the consent log; checkout consents stay as the proof for their order.
+                $count = 'polski_consent_log' === $table
+                    ? (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE user_id IS NULL AND context = %s AND created_at < %s LIMIT %d', $wpdb->prefix . $table, CheckboxContext::CookieBanner->value, $cutoff, 1000))
+                    : (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE user_id IS NULL AND created_at < %s LIMIT %d', $wpdb->prefix . $table, $cutoff, 1000));
+            } while ($count >= 1000);
+        }
     }
 
     /**
