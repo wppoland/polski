@@ -164,6 +164,12 @@ Active modules with settings appear in the **Polski** menu or have a settings li
 
 == Frequently Asked Questions ==
 
+= What data does Polski store and send? =
+
+Polski keeps its records in your WordPress database and contacts outside services only for modules you switch on.
+
+Full details: [plogins.com/polski/privacy/](https://plogins.com/polski/privacy/)
+
 = Is Polski translated? =
 
 Polski for WooCommerce is fully translatable and ships the `polski.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
@@ -420,12 +426,6 @@ Admin feedback and deactivation answers stay in WordPress.
 8. Wishlist, comparison and quick view on the product list.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
-== Privacy ==
-
-Polski stores consent decisions (with an anonymised IP address and user agent), withdrawal declarations, invoices, wishlist, comparison and waitlist entries and similar records in your WordPress database, sets cookies for consent, wishlist, comparison, social sign-in and guest withdrawals, and contacts outside services only for modules you configure, such as VIES, GUS, NBP, KSeF, InPost, Google or Facebook sign-in and tracking tags.
-
-Full details: [plogins.com/polski/privacy/](https://plogins.com/polski/privacy/)
-
 == Changelog ==
 
 = 1.59.5 =
@@ -627,31 +627,6 @@ Full details: [plogins.com/polski/privacy/](https://plogins.com/polski/privacy/)
 
 = 1.43.7 =
 * Fix: the site could fatal ("Unknown named parameter $sendNotification") when Plogins Waitlist or another Plogins plugin with a different copy of the shared library was active. Polski now bundles its own copy under its own namespace instead of the shared Composer package.
-
-= 1.43.6 =
-* Security (low): uninstalling the free plugin with data removal enabled no longer deletes the settings of Polski PRO.
-* Fix: on the block checkout, the "I need a VAT invoice" answer now reaches the order field the invoice and KSeF modules read, as it already did on the classic checkout.
-
-= 1.43.5 =
-* Security (medium): order, stock, withdrawal, consent and security-incident CSV exports now neutralise cells that a spreadsheet would run as a formula. Text a shopper typed (a name, address, order note, withdrawal reason or browser user agent) could otherwise execute in Excel or LibreOffice when a shop manager opened the export.
-* Security (low): the recent-purchase popups no longer name or link private, draft or password-protected products.
-* Security (low): guest product questions are limited to five per hour per visitor, so a script can no longer flood the moderation queue and the shop mailbox.
-* Security (low): the double opt-in activation link refuses an empty token, and the public withdrawal-exemption ability answers only for products the visitor can see.
-* Security (low): the VAT ID (NIP) lookup at checkout is limited to ten per hour per visitor, so the shop can no longer be used as an unlimited proxy to GUS on its own API key. The DSA notice limit now also holds on sites without a persistent object cache, where it never applied.
-
-= 1.43.4 =
-* The Upgrade to PRO links open the pricing page in the admin's language where plogins.com has one, and tell plogins.com which plugin the visit came from (utm_source, utm_medium and utm_campaign in the link). Nothing is sent from your site.
-* Readme: the PRO section lists what the free plugin includes and what the paid edition adds as two lists, which WordPress.org can display (it does not display tables).
-
-= 1.43.3 =
-* Changed: the Polski PRO card on the settings screen no longer lists VAT invoices as a PRO feature, because the free plugin issues them; it now offers the invoice as a PDF file. The readme FAQ says the free plugin issues invoices.
-
-= 1.43.2 =
-* Readme only: new screenshot of the KSeF status column on the orders list.
-
-= 1.43.1 =
-* Fixed: Omnibus: a product that was already on sale when price history began showed no lowest-price notice (or repeated the sale price). The notice now shows the regular price recorded on the row that opens the sale, which is the price it was reduced from. A product with no history at all still follows the "no history" setting.
-* Docs: The readme Description tab is back under the WordPress.org 2,500-word limit; Getting Started and Configuration moved to Installation, Translations to the FAQ.
 
 Only the most recent releases are listed here. The full history is on the plugin's changelog
 page, [plogins.com/polski/changelog/](https://plogins.com/polski/changelog/),
