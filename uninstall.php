@@ -159,6 +159,10 @@ $polski_uninstall_site = static function () use ($wpdb, $polski_pro_keys): void 
         ) . $polski_not_in('meta_key', $polski_pro_keys['meta']),
     );
 
+    // User meta: the social login provider ID and the double opt-in token and flags.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup, prepared statement.
+    $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key IN (%s, %s, %s, %s)', $wpdb->usermeta, '_polski_social_id', '_polski_doi_token', '_polski_doi_activated', '_polski_doi_created'));
+
     // Remove order meta (HPOS).
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup; schema probe on HPOS table, prepared statement.
     if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->prefix . 'wc_orders_meta')) !== null) {

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Polski for WooCommerce 1.59.4\n"
+"Project-Id-Version: Polski for WooCommerce 1.59.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/polski\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15121,4 +15121,44 @@ msgstr ""
 #: src/Admin/AdminPage.php:1616
 #, php-format
 msgid "What this plugin stores and sends is described at %s."
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:195
+msgid "IP address (anonymised)"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:196
+msgid "User agent"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:368
+msgid "Polski DSA reports were kept, with the reporter name and email removed."
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:384
+msgid "Polski Waitlist Sign-ups"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:389
+msgid "Polski DSA Reports"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:394
+msgid "Polski Wishlist"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:399
+msgid "Polski Product Comparison"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:419
+msgid "Reported content URL"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:429
+msgid "Created at"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:434
+msgid "Notified at"
 msgstr ""
