@@ -83,6 +83,7 @@ namespace {
         }
     }
 
+    require dirname(__DIR__) . '/src/Enum/CheckboxContext.php';
     require dirname(__DIR__) . '/src/Privacy/WithdrawalPrivacyService.php';
 
     $fail = 0;
@@ -118,9 +119,10 @@ namespace {
     $wpdb->affected = 0;
     $svc->pruneAnonymousRows();
     $check(count($wpdb->queries) === 3, 'prune runs one delete per table when nothing is left');
-    foreach (['wishlist_items', 'compare_items', 'consent_log'] as $i => $tbl) {
+    foreach (['wishlist_items', 'compare_items'] as $i => $tbl) {
         $check(str_contains($wpdb->queries[$i], "DELETE FROM 'wp_polski_$tbl' WHERE user_id IS NULL AND created_at < '"), "prune $tbl: guest rows only, by age");
     }
+    $check(str_contains($wpdb->queries[2], "DELETE FROM 'wp_polski_consent_log' WHERE user_id IS NULL AND context = 'cookie_banner' AND created_at < '"), 'prune consent_log: cookie banner rows only, checkout consents kept');
     $wpdb->queries = [];
     $wpdb->affected = 1000;
     $svc->pruneAnonymousRows();

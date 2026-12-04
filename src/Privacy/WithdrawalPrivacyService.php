@@ -6,6 +6,7 @@ namespace Polski\Privacy;
 defined('ABSPATH') || exit;
 
 use Polski\Contract\HasHooks;
+use Polski\Enum\CheckboxContext;
 use Polski\Repository\ConsentLogRepository;
 use Polski\Repository\WithdrawalRepository;
 
@@ -99,7 +100,10 @@ final class WithdrawalPrivacyService implements HasHooks
             $cutoff = gmdate('Y-m-d H:i:s', time() - $age * MONTH_IN_SECONDS);
             do {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table.
-                $count = (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE user_id IS NULL AND created_at < %s LIMIT %d', $wpdb->prefix . $table, $cutoff, 1000));
+                // Only cookie banner choices age out of the consent log; checkout consents stay as the proof for their order.
+                $count = 'polski_consent_log' === $table
+                    ? (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE user_id IS NULL AND context = %s AND created_at < %s LIMIT %d', $wpdb->prefix . $table, CheckboxContext::CookieBanner->value, $cutoff, 1000))
+                    : (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE user_id IS NULL AND created_at < %s LIMIT %d', $wpdb->prefix . $table, $cutoff, 1000));
             } while ($count >= 1000);
         }
     }
