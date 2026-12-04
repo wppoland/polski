@@ -19110,3 +19110,43 @@ msgstr ""
 #~ msgstr ""
 #~ "Możesz użyć %1$s dla nazwy firmy i %2$s dla liczby dni na odstąpienie. "
 #~ "Jeśli ich nie użyjesz, tekst zostanie wypisany dosłownie."
+
+#: src/Privacy/WithdrawalPrivacyService.php:195
+msgid "IP address (anonymised)"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:196
+msgid "User agent"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:368
+msgid "Polski DSA reports were kept, with the reporter name and email removed."
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:384
+msgid "Polski Waitlist Sign-ups"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:389
+msgid "Polski DSA Reports"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:394
+msgid "Polski Wishlist"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:399
+msgid "Polski Product Comparison"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:419
+msgid "Reported content URL"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:429
+msgid "Created at"
+msgstr ""
+
+#: src/Privacy/WithdrawalPrivacyService.php:434
+msgid "Notified at"
+msgstr ""

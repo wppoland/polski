@@ -11,11 +11,14 @@ use Polski\Repository\WithdrawalRepository;
 
 /**
  * Wires WordPress core Personal Data Exporters and Erasers for the records that
- * Polski maintains: withdrawal declarations and consent log rows.
+ * Polski maintains: withdrawal declarations, consent log rows, waitlist
+ * sign-ups, DSA reports and wishlist / comparison lists.
  *
  * Withdrawals are kept on disk for accounting and tax retention reasons; the
  * eraser anonymises them (clears email, free-text reason) instead of deleting.
- * Consent log rows have no statutory retention requirement and are fully deleted.
+ * Consent log rows, waitlist sign-ups and wishlist / comparison rows have no
+ * statutory retention requirement and are deleted. DSA reports are kept with the
+ * reporter name and email cleared.
  */
 final class WithdrawalPrivacyService implements HasHooks
 {
@@ -26,6 +29,41 @@ final class WithdrawalPrivacyService implements HasHooks
      * histories do not exhaust PHP memory in a single request.
      */
     private const PAGE_SIZE = 100;
+
+    /**
+     * Tables keyed by email or user ID, read and erased the same way. `by`
+     * lists the columns that identify a person; `anonymise` rows stay (a DSA
+     * report is a record of a notice), the rest are deleted.
+     *
+     * @var array<string, array{table: string, label: string, by: array<string, string>, fields: array<string, string>, anonymise?: array<string, string>}>
+     */
+    private const TABLES = [
+        'waitlist' => [
+            'table' => 'polski_waitlist',
+            'label' => 'labelWaitlist',
+            'by' => ['email' => 'email', 'user_id' => 'user'],
+            'fields' => ['product_id' => 'labelProduct', 'email' => 'labelEmail', 'created_at' => 'labelCreated', 'notified_at' => 'labelNotified'],
+        ],
+        'dsa-reports' => [
+            'table' => 'polski_dsa_reports',
+            'label' => 'labelDsa',
+            'by' => ['reporter_email' => 'email'],
+            'fields' => ['reporter_name' => 'labelName', 'reporter_email' => 'labelEmail', 'content_url' => 'labelUrl', 'description' => 'labelDescription', 'created_at' => 'labelCreated'],
+            'anonymise' => ['reporter_name' => '', 'reporter_email' => ''],
+        ],
+        'wishlist' => [
+            'table' => 'polski_wishlist_items',
+            'label' => 'labelWishlist',
+            'by' => ['user_id' => 'user'],
+            'fields' => ['product_id' => 'labelProduct', 'created_at' => 'labelCreated'],
+        ],
+        'compare' => [
+            'table' => 'polski_compare_items',
+            'label' => 'labelCompare',
+            'by' => ['user_id' => 'user'],
+            'fields' => ['product_id' => 'labelProduct', 'created_at' => 'labelCreated'],
+        ],
+    ];
 
     public function __construct(
         private readonly WithdrawalRepository $withdrawals,
@@ -55,6 +93,13 @@ final class WithdrawalPrivacyService implements HasHooks
             'callback' => [$this, 'exportConsents'],
         ];
 
+        foreach (self::TABLES as $key => $def) {
+            $exporters['polski-' . $key] = [
+                'exporter_friendly_name' => self::{$def['label']}(),
+                'callback' => fn (string $email, int $page = 1): array => $this->exportTable($key, $email, $page),
+            ];
+        }
+
         return $exporters;
     }
 
@@ -73,6 +118,13 @@ final class WithdrawalPrivacyService implements HasHooks
             'eraser_friendly_name' => __('Polski Consent Log', 'polski'),
             'callback' => [$this, 'eraseConsents'],
         ];
+
+        foreach (self::TABLES as $key => $def) {
+            $erasers['polski-' . $key] = [
+                'eraser_friendly_name' => self::{$def['label']}(),
+                'callback' => fn (string $email, int $page = 1): array => $this->eraseTable($key, $email, $page),
+            ];
+        }
 
         return $erasers;
     }
@@ -140,6 +192,8 @@ final class WithdrawalPrivacyService implements HasHooks
                     ['name' => __('Context', 'polski'), 'value' => (string) $record->context->value],
                     ['name' => __('Consented', 'polski'), 'value' => $record->consented ? __('Yes', 'polski') : __('No', 'polski')],
                     ['name' => __('Recorded at', 'polski'), 'value' => $record->createdAt->format('Y-m-d H:i:s')],
+                    ['name' => __('IP address (anonymised)', 'polski'), 'value' => (string) $record->ipAddress],
+                    ['name' => __('User agent', 'polski'), 'value' => (string) $record->userAgent],
                 ],
             ];
         }
@@ -213,5 +267,170 @@ final class WithdrawalPrivacyService implements HasHooks
                 ['name' => __('Language', 'polski'), 'value' => (string) $row->languageCode],
             ],
         ];
+    }
+
+    /**
+     * WHERE clause matching the person: email columns by the address, user_id
+     * columns by the account of that address (none for a guest).
+     *
+     * @param array<string, string> $by
+     */
+    private function whereFor(array $by, string $email): ?string
+    {
+        global $wpdb;
+
+        $user = get_user_by('email', $email);
+        $parts = [];
+
+        foreach ($by as $column => $kind) {
+            if ($kind === 'email') {
+                $parts[] = $wpdb->prepare('%i = %s', $column, $email);
+            } elseif ($user instanceof \WP_User) {
+                $parts[] = $wpdb->prepare('%i = %d', $column, (int) $user->ID);
+            }
+        }
+
+        return $parts === [] ? null : '(' . implode(' OR ', $parts) . ')';
+    }
+
+    /**
+     * @return array{data: list<array<string, mixed>>, done: bool}
+     */
+    public function exportTable(string $key, string $email, int $page = 1): array
+    {
+        global $wpdb;
+
+        $def = self::TABLES[$key];
+        $where = $this->whereFor($def['by'], $email);
+
+        if ($where === null) {
+            return ['data' => [], 'done' => true];
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table; WHERE built from prepared fragments.
+        $rows = (array) $wpdb->get_results(
+            $wpdb->prepare('SELECT * FROM %i WHERE ', $wpdb->prefix . $def['table'])
+            . $where
+            . $wpdb->prepare(' ORDER BY id LIMIT %d OFFSET %d', self::PAGE_SIZE, (max(1, $page) - 1) * self::PAGE_SIZE),
+        );
+
+        $items = [];
+
+        foreach ($rows as $row) {
+            $data = [];
+            foreach ($def['fields'] as $column => $label) {
+                if (isset($row->{$column}) && $row->{$column} !== '') {
+                    $data[] = ['name' => self::{$label}(), 'value' => (string) $row->{$column}];
+                }
+            }
+            $items[] = [
+                'group_id' => 'polski-' . $key,
+                'group_label' => self::{$def['label']}(),
+                'item_id' => $key . '-' . (int) $row->id,
+                'data' => $data,
+            ];
+        }
+
+        return ['data' => $items, 'done' => count($rows) < self::PAGE_SIZE];
+    }
+
+    /**
+     * Deletes (or anonymises) one batch of rows per call; WordPress calls again
+     * until done.
+     *
+     * @return array{items_removed: int, items_retained: int, messages: list<string>, done: bool}
+     */
+    public function eraseTable(string $key, string $email, int $page = 1): array
+    {
+        global $wpdb;
+
+        $def = self::TABLES[$key];
+        $where = $this->whereFor($def['by'], $email);
+        $result = ['items_removed' => 0, 'items_retained' => 0, 'messages' => [], 'done' => true];
+
+        if ($where === null) {
+            return $result;
+        }
+
+        $table = $wpdb->prefix . $def['table'];
+
+        if (isset($def['anonymise'])) {
+            // Anonymised rows no longer match $where, so the next call finds only the rest.
+            $set = [];
+            foreach ($def['anonymise'] as $column => $value) {
+                $set[] = $wpdb->prepare('%i = %s', $column, $value);
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table; fragments are prepared.
+            $count = (int) $wpdb->query($wpdb->prepare('UPDATE %i SET ', $table) . implode(', ', $set) . ' WHERE ' . $where . $wpdb->prepare(' LIMIT %d', self::PAGE_SIZE));
+            $result['items_retained'] = $count;
+            $result['done'] = $count < self::PAGE_SIZE;
+            if ($count > 0) {
+                $result['messages'][] = __('Polski DSA reports were kept, with the reporter name and email removed.', 'polski');
+            }
+
+            return $result;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Custom plugin table; fragments are prepared.
+        $count = (int) $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE ', $table) . $where . $wpdb->prepare(' LIMIT %d', self::PAGE_SIZE));
+        $result['items_removed'] = $count;
+        $result['done'] = $count < self::PAGE_SIZE;
+
+        return $result;
+    }
+
+    private static function labelWaitlist(): string
+    {
+        return __('Polski Waitlist Sign-ups', 'polski');
+    }
+
+    private static function labelDsa(): string
+    {
+        return __('Polski DSA Reports', 'polski');
+    }
+
+    private static function labelWishlist(): string
+    {
+        return __('Polski Wishlist', 'polski');
+    }
+
+    private static function labelCompare(): string
+    {
+        return __('Polski Product Comparison', 'polski');
+    }
+
+    private static function labelProduct(): string
+    {
+        return __('Product ID', 'polski');
+    }
+
+    private static function labelEmail(): string
+    {
+        return __('Email', 'polski');
+    }
+
+    private static function labelName(): string
+    {
+        return __('Name', 'polski');
+    }
+
+    private static function labelUrl(): string
+    {
+        return __('Reported content URL', 'polski');
+    }
+
+    private static function labelDescription(): string
+    {
+        return __('Description', 'polski');
+    }
+
+    private static function labelCreated(): string
+    {
+        return __('Created at', 'polski');
+    }
+
+    private static function labelNotified(): string
+    {
+        return __('Notified at', 'polski');
     }
 }

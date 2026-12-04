@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.4
+Stable tag: 1.59.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -274,7 +274,7 @@ Yes. The admin panel includes a simple feedback form that stores messages locall
 
 = What happens when the plugin is deactivated and uninstalled? =
 
-Deactivating the plugin keeps your settings and stored data. Uninstalling removes the plugin files. Plugin data is removed only when you enable the "remove data on uninstall" setting.
+Deactivating the plugin keeps your settings and stored data. Uninstalling removes the plugin files. Plugin data, including the social login ID and double opt-in token saved on user accounts, is removed only when you enable the "remove data on uninstall" setting.
 
 == External Services ==
 
@@ -427,6 +427,9 @@ Polski stores consent decisions (with an anonymised IP address and user agent), 
 Full details: [plogins.com/polski/privacy/](https://plogins.com/polski/privacy/)
 
 == Changelog ==
+
+= 1.59.5 =
+* Fixed: WordPress personal data export and erase now also cover waitlist sign-ups, DSA report reporter name and email, consent log rows (with the anonymised IP and user agent), and wishlist and comparison lists. DSA reports are kept with the reporter name and email cleared. Removing the plugin data on uninstall now also removes the social login ID and the double opt-in token and flags saved on user accounts.
 
 = 1.59.4 =
 * Fixed: with the cookie banner on and Google Consent Mode off, the Data Layer module loaded gtag.js and the Google Tag Manager container before the visitor agreed to analytics. Both now wait for analytics consent, as the Tracking Tags module already did. With Consent Mode on, they still load early and receive the consent signals.

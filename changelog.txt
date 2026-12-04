@@ -2,6 +2,9 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.59.5 =
+* Fixed: WordPress personal data export and erase now also cover waitlist sign-ups, DSA report reporter name and email, consent log rows (with the anonymised IP and user agent), and wishlist and comparison lists. DSA reports are kept with the reporter name and email cleared. Removing the plugin data on uninstall now also removes the social login ID and the double opt-in token and flags saved on user accounts.
+
 = 1.59.4 =
 * Fixed: with the cookie banner on and Google Consent Mode off, the Data Layer module loaded gtag.js and the Google Tag Manager container before the visitor agreed to analytics. Both now wait for analytics consent, as the Tracking Tags module already did. With Consent Mode on, they still load early and receive the consent signals.
 
