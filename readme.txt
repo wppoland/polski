@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.3
+Stable tag: 1.59.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -421,6 +421,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.4 =
+* Fixed: with the cookie banner on and Google Consent Mode off, the Data Layer module loaded gtag.js and the Google Tag Manager container before the visitor agreed to analytics. Both now wait for analytics consent, as the Tracking Tags module already did. With Consent Mode on, they still load early and receive the consent signals.
 
 = 1.59.3 =
 * Fixed: pressing Escape while the cookie banner is open declines consent only when focus is inside the banner. Before, Escape anywhere on the page, for example to close the site menu or a mobile drawer, rejected all optional cookies and left the menu open.

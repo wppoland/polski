@@ -225,7 +225,7 @@ return static function (Container $c): void {
     $c->singleton(AutoRestoreStockService::class, static fn () => new AutoRestoreStockService());
     $c->singleton(AjaxAddToCartService::class, static fn () => new AjaxAddToCartService());
     $c->singleton(CustomCheckoutFieldsService::class, static fn () => new CustomCheckoutFieldsService());
-    $c->singleton(DataLayerService::class, static fn () => new DataLayerService());
+    $c->singleton(DataLayerService::class, static fn () => new DataLayerService($c->get(ConsentManagerService::class)));
     $c->singleton(TrackingTagsService::class, static fn () => new TrackingTagsService());
     $c->singleton(ConsentManagerService::class, static fn () => new ConsentManagerService());
     $c->singleton(CustomIntegrationsService::class, static fn () => new CustomIntegrationsService());
