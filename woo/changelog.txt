@@ -1,0 +1,7 @@
+*** Polski for WooCommerce Changelog ***
+
+2026-12-04 - version 1.59.6
+* Tweak - Tested with WooCommerce 11.3.
+
+2026-12-04 - version 1.59.5
+* New - First release on the WooCommerce Marketplace.

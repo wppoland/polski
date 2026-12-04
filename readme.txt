@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.5
+Stable tag: 1.59.6
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -427,6 +427,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.6 =
+* Tested with WooCommerce 11.3.
 
 = 1.59.5 =
 * Fixed: WordPress personal data export and erase now also cover waitlist sign-ups, DSA report reporter name and email, consent log rows (with the anonymised IP and user agent), and wishlist and comparison lists. DSA reports are kept with the reporter name and email cleared. Removing the plugin data on uninstall now also removes the social login ID and the double opt-in token and flags saved on user accounts.
