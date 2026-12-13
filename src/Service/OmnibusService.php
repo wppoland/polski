@@ -27,6 +27,9 @@ final class OmnibusService implements Bootable, HasHooks
     private bool $enabled = true;
     private int $days = 30;
     private string $displayText = '';
+
+    /** Shorter text for product lists; empty means the product page text. */
+    private string $displayTextLoop = '';
     private bool $saleOnly = true;
     private bool $showRegularPrice = false;
     private string $noHistoryMode = 'hide';
@@ -49,6 +52,7 @@ final class OmnibusService implements Bootable, HasHooks
             $this->days = 30;
         }
         $this->displayText = (string) ($settings['display_text'] ?? __('Lowest price from the last {days} days: {price}', 'polski'));
+        $this->displayTextLoop = trim((string) ($settings['display_text_loop'] ?? ''));
         $this->saleOnly = (bool) ($settings['display_on_sale_only'] ?? true);
         // Declared default on the modules screen is false; a truthy fallback
         // would switch a new line on for every shop that never opened the form.
@@ -303,9 +307,9 @@ final class OmnibusService implements Bootable, HasHooks
     /**
      * Get formatted HTML for the Omnibus lowest price notice.
      */
-    public function getLowestPriceHtml(int $productId): string
+    public function getLowestPriceHtml(int $productId, string $surface = 'single'): string
     {
-        $notice = $this->buildNotice($productId);
+        $notice = $this->buildNotice($productId, 'shop', $surface);
 
         if ($notice === null) {
             return '';
@@ -334,7 +338,7 @@ final class OmnibusService implements Bootable, HasHooks
      *
      * @return array{text: string, label: string, value: string, lowest: ?OmnibusPrice, product: \WC_Product}|null
      */
-    private function buildNotice(int $productId, string $context = 'shop'): ?array
+    private function buildNotice(int $productId, string $context = 'shop', string $surface = 'single'): ?array
     {
         $product = wc_get_product($productId);
 
@@ -370,7 +374,8 @@ final class OmnibusService implements Bootable, HasHooks
             $currency = get_woocommerce_currency();
         } else {
             $amount = $this->priceForDisplay($product, $lowest->effectivePrice(), $context);
-            $template = $this->displayText;
+            // Lists may use a shorter text when the product page carries the full one.
+            $template = $surface === 'loop' && $this->displayTextLoop !== '' ? $this->displayTextLoop : $this->displayText;
             $currency = $lowest->currency;
         }
 

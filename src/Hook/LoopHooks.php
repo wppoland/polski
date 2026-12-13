@@ -151,7 +151,7 @@ final class LoopHooks implements Bootable, HasHooks
             return;
         }
 
-        $html = $this->priceDisplay->getOmnibusPriceHtml($product);
+        $html = $this->priceDisplay->getOmnibusPriceHtml($product, 'loop');
 
         if ($html !== '') {
             $this->templateLoader->include('loop/omnibus-price', [
