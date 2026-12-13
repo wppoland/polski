@@ -191,7 +191,7 @@ final class PriceDisplayService
     /**
      * Get the Omnibus lowest price notice for a product.
      */
-    public function getOmnibusPriceHtml(\WC_Product $product): string
+    public function getOmnibusPriceHtml(\WC_Product $product, string $surface = 'single'): string
     {
         if (! \Polski\Admin\ModulesPage::isModuleEnabled('omnibus')) {
             return '';
@@ -201,7 +201,7 @@ final class PriceDisplayService
             return '';
         }
 
-        return $this->omnibus->getLowestPriceHtml($product->get_id());
+        return $this->omnibus->getLowestPriceHtml($product->get_id(), $surface);
     }
 
     /**

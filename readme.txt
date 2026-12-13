@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.7
+Stable tag: 1.59.8
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -427,6 +427,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.8 =
+* Added: a separate Omnibus message for product lists (Polski, Omnibus, "Message content on product lists"), e.g. "Lowest price: {price}" when the product page shows the full text. Empty keeps the product page text everywhere.
 
 = 1.59.7 =
 * Fixed: guest wishlist and comparison lists, saved only against a cookie, are now deleted after 6 months, and cookie banner choices with no user account after 12 months (checkout consents stay with their order; change the period with the polski/consent_log/retention_months filter). A daily job does it.

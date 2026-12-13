@@ -19150,3 +19150,9 @@ msgstr ""
 #: src/Privacy/WithdrawalPrivacyService.php:434
 msgid "Notified at"
 msgstr ""
+
+msgid "Message content on product lists"
+msgstr "Treść wiadomości na listach produktów"
+
+msgid "Optional shorter text for shop and category lists, e.g. \"Lowest price: {price}\", when the product page shows the full one. Empty: the same text as on the product page."
+msgstr "Opcjonalny krótszy tekst na listach sklepu i kategorii, np. \"Najniższa cena: {price}\", gdy karta produktu pokazuje pełny. Puste: ten sam tekst co na karcie produktu."
