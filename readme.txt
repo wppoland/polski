@@ -3,16 +3,16 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.8
+Stable tag: 1.59.9
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WooCommerce for Polish shops: VAT invoices, JPK_FA, KSeF, NIP lookup, GPSR, Omnibus, withdrawals, returns and unit prices.
+WooCommerce for Polish shops: VAT invoices, KSeF 2.0, NIP lookup, GPSR, Omnibus, withdrawals, returns and unit prices.
 
 == Description ==
 
-**Polski for WooCommerce** is a free WooCommerce plugin for Polish online shops. It issues numbered VAT invoices, and helps you organise GPSR product data, the Omnibus lowest-price history, GDPR consents, the right of withdrawal, VAT ID (NIP) handling, unit prices, hooks for KSeF processes, DSA reports and storefront modules.
+**Polski for WooCommerce** is a free WooCommerce plugin for Polish online shops. It issues numbered VAT invoices, and helps you organise GPSR product data, the Omnibus lowest-price history, GDPR consents, the right of withdrawal, VAT ID (NIP) handling, unit prices, KSeF 2.0 sending, DSA reports and storefront modules.
 
 The plugin is modular. You can enable only the features a given shop needs, for example GPSR, Omnibus, cart consents, withdrawals, unit prices, food data, a wishlist, a product comparison or AJAX search.
 
@@ -427,6 +427,9 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.59.9 =
+* Changed: the plugin description now says that invoices are sent to KSeF 2.0 in the free plugin, and no longer lists the JPK_FA report, which comes with Polski PRO.
 
 = 1.59.8 =
 * Added: a separate Omnibus message for product lists (Polski, Omnibus, "Message content on product lists"), e.g. "Lowest price: {price}" when the product page shows the full text. Empty keeps the product page text everywhere.
