@@ -200,6 +200,89 @@ final class KSeFCredentials
         return $details !== null && $details['valid_to'] > time() && self::load($slot) !== null;
     }
 
+    /**
+     * A new EC P-256 key and a PKCS#10 request for the given subject.
+     *
+     * KSeF rejects a certificate request whose subject differs from the one
+     * /certificates/enrollments/data returned (certyfikaty-KSeF.md, step 3), so
+     * openssl must not add anything: the bare config keeps the system
+     * openssl.cnf from slipping in its default fields (stateOrProvinceName).
+     *
+     * @param array<string, string> $subject OpenSSL short or long names to values.
+     * @return array{private_key: string, csr: string} Unencrypted key PEM and the request as DER.
+     */
+    public static function newKeyAndRequest(array $subject): array
+    {
+        $config = tempnam(get_temp_dir(), 'polski-ksef');
+
+        if ($config === false) {
+            throw new \RuntimeException('No temporary file for the OpenSSL configuration.');
+        }
+
+        try {
+            file_put_contents($config, "[req]\ndistinguished_name=dn\n[dn]\n");
+            $options = ['config' => $config, 'digest_alg' => 'sha256'];
+            $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1', 'config' => $config]);
+            $csr = $key === false ? false : openssl_csr_new($subject, $key, $options);
+
+            if ($key === false || ! $csr instanceof \OpenSSLCertificateSigningRequest || ! openssl_csr_export($csr, $csrPem) || ! openssl_pkey_export($key, $keyPem, null, $options)) {
+                throw new \RuntimeException('OpenSSL could not create the key and certificate request.');
+            }
+
+            return [
+                'private_key' => $keyPem,
+                'csr' => (string) base64_decode((string) preg_replace('/-----[^-]+-----|\s+/', '', $csrPem), true),
+            ];
+        } finally {
+            wp_delete_file($config);
+        }
+    }
+
+    /**
+     * A self-signed seal naming the NIP (organizationIdentifier VATPL-<NIP>),
+     * which the KSeF TEST environment accepts in place of a qualified one
+     * (uwierzytelnianie.md 2.1). Production refuses it.
+     *
+     * @return array{certificate: string, private_key: string}
+     */
+    public static function testSeal(string $nip): array
+    {
+        $subject = [
+            'countryName' => 'PL',
+            'organizationName' => 'Polski for WooCommerce test seal',
+            'commonName' => 'Polski for WooCommerce test seal',
+            'organizationIdentifier' => 'VATPL-' . $nip,
+        ];
+        $made = self::newKeyAndRequest($subject);
+        $config = tempnam(get_temp_dir(), 'polski-ksef');
+
+        if ($config === false) {
+            throw new \RuntimeException('No temporary file for the OpenSSL configuration.');
+        }
+
+        try {
+            file_put_contents($config, "[req]\ndistinguished_name=dn\n[dn]\n");
+            $csrPem = "-----BEGIN CERTIFICATE REQUEST-----\n" . chunk_split(base64_encode($made['csr']), 64, "\n") . "-----END CERTIFICATE REQUEST-----\n";
+            $certificate = openssl_csr_sign($csrPem, null, $made['private_key'], 365, ['config' => $config, 'digest_alg' => 'sha256'], random_int(1, PHP_INT_MAX));
+
+            if ($certificate === false || ! openssl_x509_export($certificate, $certificatePem)) {
+                throw new \RuntimeException('OpenSSL could not sign the test seal.');
+            }
+        } finally {
+            wp_delete_file($config);
+        }
+
+        return ['certificate' => $certificatePem, 'private_key' => $made['private_key']];
+    }
+
+    /** Issuer and subject are the same: a test seal, which only the TEST environment accepts. */
+    public static function selfSigned(string $certificatePem): bool
+    {
+        $parsed = openssl_x509_parse($certificatePem);
+
+        return is_array($parsed) && ($parsed['issuer'] ?? null) === ($parsed['subject'] ?? null);
+    }
+
     /** The stored certificate, public by nature, for display. */
     public static function certificate(string $slot = 'auth'): string
     {

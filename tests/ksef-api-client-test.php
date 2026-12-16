@@ -177,6 +177,16 @@ use Polski\KSeF\Repository\InvoiceRepository;
 $failures = 0;
 $checks = 0;
 
+function get_temp_dir(): string
+{
+    return sys_get_temp_dir() . '/';
+}
+
+function wp_delete_file(string $file): void
+{
+    @unlink($file);
+}
+
 function check(string $label, bool $ok): void
 {
     global $failures, $checks;
@@ -664,6 +674,45 @@ check('TEST asks KSeF to validate NIPs, production does not send the feature hea
     && ! isset($opened[1]['headers']['X-KSeF-Feature']));
 check('environment() is normalised', $production->environment() === 'production' && $client()->environment() === 'test'
     && (new ApiClient('Production ', $nip, $shopCert, $shopKey, $fake(...)))->environment() === 'test');
+
+
+// --- Certificate without Aplikacja Podatnika -------------------------------
+
+$seal = KSeFCredentials::testSeal('5554443334');
+$sealSubject = openssl_x509_parse($seal['certificate'])['subject'] ?? [];
+check('the test seal names the NIP as organizationIdentifier and nothing openssl adds',
+    ($sealSubject['organizationIdentifier'] ?? '') === 'VATPL-5554443334' && ! isset($sealSubject['ST']));
+$caKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+$caCert = openssl_csr_sign(openssl_csr_new(['commonName' => 'CA'], $caKey), null, $caKey, 1);
+$leafKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+openssl_x509_export(openssl_csr_sign(openssl_csr_new(['commonName' => 'Leaf'], $leafKey), $caCert, $caKey, 1), $leafPem);
+check('the test seal is recognised as self-signed, a CA-issued certificate is not',
+    KSeFCredentials::selfSigned($seal['certificate']) && ! KSeFCredentials::selfSigned($leafPem));
+check('the auth slot stores the test seal', ! $refused(static fn () => KSeFCredentials::save($seal['certificate'], $seal['private_key'])));
+KSeFCredentials::clear();
+
+$fake->on('GET', '/certificates/limits', [200, '{"canRequest":true}']);
+$fake->on('GET', '/certificates/enrollments/data', [200, json_encode(['commonName' => 'Jan Kowalski', 'countryName' => 'PL', 'givenName' => 'Jan', 'surname' => 'Kowalski', 'serialNumber' => 'PNOPL-80010112345'])]);
+$csrSent = '';
+$fake->on('POST', '/certificates/enrollments', static function (?string $body) use (&$csrSent): array {
+    $csrSent = (string) (json_decode((string) $body, true)['csr'] ?? '');
+    return [202, '{"referenceNumber":"20261216-CE-0000000001-0000000001-01","timestamp":"2026-12-16T10:00:00Z"}'];
+});
+$fake->on('GET', '/certificates/enrollments/20261216-CE-[0-9-]+',
+    [200, '{"requestDate":"x","status":{"code":100,"description":"W toku"}}'],
+    [200, '{"requestDate":"x","status":{"code":200,"description":"Wydany"},"certificateSerialNumber":"01AB"}']);
+$fake->on('POST', '/certificates/retrieve', [200, json_encode(['certificates' => [['certificate' => $ministryDer, 'certificateName' => 'x', 'certificateSerialNumber' => '01AB', 'certificateType' => 'Authentication']]])]);
+$tokensBefore = get_option(ApiClient::TOKEN_OPTION, '');
+$from = count($fake->log);
+$issued = $client()->enrolCertificate('<AuthTokenRequest><Signature/></AuthTokenRequest>');
+$csrPem = "-----BEGIN CERTIFICATE REQUEST-----\n" . chunk_split($csrSent, 64, "\n") . "-----END CERTIFICATE REQUEST-----\n";
+$csrSubject = openssl_csr_get_subject($csrPem, false) ?: [];
+check('the signed file goes to KSeF byte for byte', ($fake->log[$from][3] ?? '') === '<AuthTokenRequest><Signature/></AuthTokenRequest>');
+check('the request repeats exactly the subject KSeF returned',
+    ($csrSubject['serialNumber'] ?? '') === 'PNOPL-80010112345' && ($csrSubject['givenName'] ?? '') === 'Jan' && ! isset($csrSubject['stateOrProvinceName']));
+check('the issued certificate comes back as PEM with a new EC key',
+    str_contains($issued['certificate'], 'BEGIN CERTIFICATE') && openssl_pkey_get_details(openssl_pkey_get_private($issued['private_key']))['type'] === OPENSSL_KEYTYPE_EC);
+check('the signer access token is not stored as the shop tokens', get_option(ApiClient::TOKEN_OPTION, '') === $tokensBefore);
 
 echo "\n{$checks} checks, {$failures} failed\n";
 

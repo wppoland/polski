@@ -2,6 +2,10 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.60.0 =
+* Added: a KSeF certificate without Aplikacja Podatnika (Polski, KSeF). Download a login request, sign it with Profil Zaufany on gov.pl and upload it: the shop asks KSeF for an Authentication certificate in your name and stores it with a key created on your server. A sole trader can sign with their own Profil Zaufany; in a company the signer needs KSeF permissions for the shop NIP.
+* Added: "Create a test certificate" in the test environment, a self-signed certificate for the seller NIP, so a test invoice can go to KSeF TEST without any documents.
+
 = 1.59.9 =
 * Changed: the plugin description now says that invoices are sent to KSeF 2.0 in the free plugin, and no longer lists the JPK_FA report, which comes with Polski PRO.
 
