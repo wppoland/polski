@@ -292,6 +292,30 @@ final class ApiClient
             $this->certificatePem,
         );
 
+        $authToken = $this->submitSigned($signed);
+
+        // Tokens can be redeemed only once, so store them before anything else can fail.
+        $tokens = $this->json('POST', '/auth/token/redeem', null, $authToken);
+        $access = is_array($tokens['accessToken'] ?? null) ? $tokens['accessToken'] : [];
+        $refresh = is_array($tokens['refreshToken'] ?? null) ? $tokens['refreshToken'] : [];
+        $token = (string) ($access['token'] ?? '');
+
+        if ($token === '') {
+            throw new \RuntimeException(__('KSeF did not issue an access token.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- stored raw in ksef_error, escaped wherever it is rendered, returned raw over REST.
+        }
+
+        $this->storeTokens($token, self::until($access), (string) ($refresh['token'] ?? ''), self::until($refresh));
+
+        return $token;
+    }
+
+    /**
+     * Posts a signed AuthTokenRequest and waits until KSeF has checked it.
+     *
+     * @return string The authentication token that /auth/token/redeem takes, once.
+     */
+    private function submitSigned(string $signed): string
+    {
         [$code, $body] = $this->call('POST', '/auth/xades-signature', $signed, '', 'application/xml');
         $init = $this->decode($code, $body, '/auth/xades-signature');
         $reference = (string) ($init['referenceNumber'] ?? '');
@@ -306,7 +330,7 @@ final class ApiClient
             $stateCode = self::statusCode($state);
 
             if ($stateCode === 200) {
-                break;
+                return $authToken;
             }
 
             if ($stateCode !== 100) {
@@ -324,20 +348,108 @@ final class ApiClient
 
             ($this->sleep)(1);
         }
+    }
 
-        // Tokens can be redeemed only once, so store them before anything else can fail.
-        $tokens = $this->json('POST', '/auth/token/redeem', null, $authToken);
-        $access = is_array($tokens['accessToken'] ?? null) ? $tokens['accessToken'] : [];
-        $refresh = is_array($tokens['refreshToken'] ?? null) ? $tokens['refreshToken'] : [];
-        $token = (string) ($access['token'] ?? '');
+    /**
+     * An unsigned AuthTokenRequest for this NIP, for the merchant to sign
+     * outside the shop (Profil Zaufany, a qualified signature). The challenge
+     * inside it lives 10 minutes (uwierzytelnianie.md).
+     */
+    public function loginRequest(): string
+    {
+        $challenge = $this->json('POST', '/auth/challenge', []);
 
-        if ($token === '') {
-            throw new \RuntimeException(__('KSeF did not issue an access token.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- stored raw in ksef_error, escaped wherever it is rendered, returned raw over REST.
+        return AuthTokenRequest::build((string) ($challenge['challenge'] ?? ''), $this->nip);
+    }
+
+    /**
+     * Logs in with a request the merchant signed elsewhere and has KSeF issue
+     * an Authentication certificate for the signer (certyfikaty-KSeF.md, steps
+     * 1 to 6). The access token is used here and dropped: it belongs to the
+     * person who signed, not to the shop's stored identity.
+     *
+     * @param string $signed The signed file exactly as downloaded: re-serialising it breaks the signature.
+     * @return array{certificate: string, private_key: string}
+     */
+    public function enrolCertificate(string $signed): array
+    {
+        $tokens = $this->json('POST', '/auth/token/redeem', null, $this->submitSigned($signed));
+        $access = (string) ($tokens['accessToken']['token'] ?? '');
+
+        if ($access === '') {
+            throw new \RuntimeException(__('KSeF did not issue an access token.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
         }
 
-        $this->storeTokens($token, self::until($access), (string) ($refresh['token'] ?? ''), self::until($refresh));
+        $limits = $this->json('GET', '/certificates/limits', null, $access);
 
-        return $token;
+        if (empty($limits['canRequest'])) {
+            throw new \RuntimeException(__('KSeF does not allow this person another certificate right now (certificate limit reached). Revoke an unused one in Aplikacja Podatnika KSeF.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
+        }
+
+        // KSeF field names to OpenSSL's; the subject must match what KSeF read from the signature.
+        $names = [
+            'commonName' => 'commonName',
+            'countryName' => 'countryName',
+            'givenName' => 'givenName',
+            'surname' => 'surname',
+            'serialNumber' => 'serialNumber',
+            'uniqueIdentifier' => 'x500UniqueIdentifier',
+            'organizationName' => 'organizationName',
+            'organizationIdentifier' => 'organizationIdentifier',
+            'organizationalUnitName' => 'organizationalUnitName',
+        ];
+        $data = $this->json('GET', '/certificates/enrollments/data', null, $access);
+        $subject = [];
+
+        foreach ($names as $field => $openssl) {
+            $value = $data[$field] ?? '';
+            $value = is_array($value) ? implode(' ', array_map('strval', $value)) : (string) $value;
+
+            if ($value !== '') {
+                $subject[$openssl] = $value;
+            }
+        }
+
+        $made = KSeFCredentials::newKeyAndRequest($subject);
+        $enrolment = $this->json('POST', '/certificates/enrollments', [
+            'certificateName' => 'Polski for WooCommerce',
+            'certificateType' => 'Authentication',
+            'csr' => base64_encode($made['csr']),
+        ], $access);
+        $reference = (string) ($enrolment['referenceNumber'] ?? '');
+        $serial = '';
+
+        for ($i = 0; $reference !== '' && $i < 30; $i++) {
+            ($this->sleep)(self::POLL_SECONDS);
+            $state = $this->json('GET', '/certificates/enrollments/' . rawurlencode($reference), null, $access);
+            $stateCode = self::statusCode($state);
+
+            if ($stateCode === 200) {
+                $serial = (string) ($state['certificateSerialNumber'] ?? '');
+                break;
+            }
+
+            if ($stateCode >= 300) {
+                /* translators: %s: the reason KSeF gives, in its own words. */
+                throw new \RuntimeException(sprintf(__('KSeF refused the certificate request: %s', 'polski'), self::statusText($state))); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
+            }
+        }
+
+        if ($serial === '') {
+            throw new \RuntimeException(__('KSeF has not issued the certificate yet. Sign a new request and try again in a few minutes.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
+        }
+
+        $issued = $this->json('POST', '/certificates/retrieve', ['certificateSerialNumbers' => [$serial]], $access);
+        $der = (string) ($issued['certificates'][0]['certificate'] ?? '');
+
+        if ($der === '') {
+            throw new \RuntimeException(__('KSeF did not return the issued certificate.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
+        }
+
+        return [
+            'certificate' => "-----BEGIN CERTIFICATE-----\n" . chunk_split($der, 64, "\n") . "-----END CERTIFICATE-----\n",
+            'private_key' => $made['private_key'],
+        ];
     }
 
     /**

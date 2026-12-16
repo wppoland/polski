@@ -43,6 +43,9 @@ final class KSeFSettingsPage implements HasHooks
         add_action('admin_menu', [$this, 'registerPage']);
         add_action('admin_post_' . self::ACTION, [$this, 'handleSave']);
         add_action('admin_post_polski_pro_ksef_test', [$this, 'handleTest']);
+        add_action('admin_post_polski_pro_ksef_test_seal', [$this, 'handleTestSeal']);
+        add_action('admin_post_polski_pro_ksef_sign_request', [$this, 'handleSignRequest']);
+        add_action('admin_post_polski_pro_ksef_signed', [$this, 'handleSigned']);
         add_action('admin_notices', [$this, 'renderUpgradeNotice']);
         add_action('admin_notices', [$this, 'renderOfflineNotices']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
@@ -251,6 +254,15 @@ final class KSeFSettingsPage implements HasHooks
             echo '<div class="notice notice-success"><p>' . esc_html__('Connected: KSeF accepted the certificate and issued an access token.', 'polski') . '</p></div>';
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flash.
+        $flash = isset($_GET['ksef_cert']) ? sanitize_key(wp_unslash((string) $_GET['ksef_cert'])) : '';
+
+        if ($flash === 'seal') {
+            echo '<div class="notice notice-success"><p>' . esc_html__('Test certificate created and stored. Send a test invoice to see KSeF accept it.', 'polski') . '</p></div>';
+        } elseif ($flash === 'issued') {
+            echo '<div class="notice notice-success"><p>' . esc_html__('KSeF issued a certificate in your name. It is stored with its private key and the shop now logs in with it.', 'polski') . '</p></div>';
+        }
+
         if ($certificate !== '' && ! $hasKey) {
             echo '<div class="notice notice-warning"><p>' . esc_html__('The stored private key can no longer be decrypted, usually because the WordPress security salts changed. Paste the key and its passphrase again; nothing is sent to KSeF until then.', 'polski') . '</p></div>';
         }
@@ -357,7 +369,170 @@ final class KSeFSettingsPage implements HasHooks
         echo '</table>';
         $this->renderOffline($settings);
         submit_button();
-        echo '</form></div>';
+        echo '</form>';
+        $this->renderCertificateWizard($environment, $sellerNip, $certificate);
+        echo '</div>';
+    }
+
+    /**
+     * Ways to a certificate without Aplikacja Podatnika: a one-click seal on
+     * TEST, and a login request the merchant signs with Profil Zaufany, after
+     * which the shop asks KSeF for a certificate (certyfikaty-KSeF.md). Its own
+     * forms, outside the settings form, so a file upload never posts the rest.
+     */
+    private function renderCertificateWizard(string $environment, string $sellerNip, string $certificate): void
+    {
+        echo '<h2>' . esc_html__('No certificate yet?', 'polski') . '</h2>';
+
+        if ($sellerNip === '') {
+            echo '<p>' . esc_html__('Set the seller NIP in the company details first: the certificate is requested for it.', 'polski') . '</p>';
+            return;
+        }
+
+        if ($environment === 'test' && $certificate === '') {
+            printf(
+                '<p><a class="button" href="%s">%s</a></p><p class="description">%s</p>',
+                esc_url(wp_nonce_url(admin_url('admin-post.php?action=polski_pro_ksef_test_seal'), 'polski_pro_ksef_test_seal')),
+                esc_html__('Create a test certificate', 'polski'),
+                esc_html__('A self-signed certificate for the seller NIP, which only the KSeF test environment accepts. Invoices sent with it have no legal effect. For production you need a real certificate.', 'polski'),
+            );
+        }
+
+        echo '<p>' . esc_html__('Sign a login request with Profil Zaufany and the shop asks KSeF for a certificate in your name. The private key is created here and stored encrypted. A sole trader can sign with their own Profil Zaufany; in a company the person who signs needs KSeF permissions for the shop NIP first.', 'polski') . '</p>';
+        echo '<ol>';
+        printf(
+            '<li><a class="button" href="%s">%s</a> %s</li>',
+            esc_url(wp_nonce_url(admin_url('admin-post.php?action=polski_pro_ksef_sign_request'), 'polski_pro_ksef_sign_request')),
+            esc_html__('Download the request', 'polski'),
+            esc_html__('It is valid for 10 minutes, so do the next two steps straight away.', 'polski'),
+        );
+        printf(
+            '<li>%s <a href="%s" target="_blank" rel="noopener">%s</a>.</li>',
+            esc_html__('Sign the downloaded file with Profil Zaufany on', 'polski'),
+            esc_url('https://www.gov.pl/web/gov/podpisz-dokument-elektronicznie-wykorzystaj-podpis-zaufany'),
+            esc_html__('gov.pl (Podpisz dokument elektronicznie)', 'polski'),
+        );
+        echo '<li><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="polski_pro_ksef_signed" />';
+        wp_nonce_field('polski_pro_ksef_signed');
+        echo '<label for="ksef_signed">' . esc_html__('Upload the signed file:', 'polski') . '</label> ';
+        echo '<input type="file" id="ksef_signed" name="signed" accept=".xml,application/xml,text/xml" required /> ';
+        submit_button(
+            $certificate === '' ? __('Get the certificate', 'polski') : __('Get a new certificate', 'polski'),
+            'primary',
+            'submit',
+            false,
+        );
+        if ($certificate !== '') {
+            echo '<p class="description">' . esc_html__('The new certificate replaces the one stored now.', 'polski') . '</p>';
+        }
+        echo '</form></li></ol>';
+    }
+
+    /** "Create a test certificate": TEST only, and never over a stored certificate. */
+    public function handleTestSeal(): void
+    {
+        if (! current_user_can('manage_woocommerce') || ! wp_verify_nonce(sanitize_text_field(wp_unslash((string) ($_GET['_wpnonce'] ?? ''))), 'polski_pro_ksef_test_seal')) {
+            wp_die(esc_html__('Invalid request.', 'polski'));
+        }
+
+        $settings = get_option(self::OPTION, []);
+        $nip = KSeFSyncService::configuredSellerNip();
+
+        try {
+            if (! is_array($settings) || ($settings['environment'] ?? '') === 'production') {
+                throw new \RuntimeException(__('A test certificate works only in the test environment. Switch the environment to Test first.', 'polski'));
+            }
+            if (KSeFCredentials::certificate() !== '') {
+                throw new \RuntimeException(__('A certificate is already stored. Delete it first if you want a test certificate instead.', 'polski'));
+            }
+            if ($nip === '') {
+                throw new \RuntimeException(__('Set the seller NIP in the company details first.', 'polski'));
+            }
+            $seal = KSeFCredentials::testSeal($nip);
+            KSeFCredentials::save($seal['certificate'], $seal['private_key']);
+            delete_option(ApiClient::TOKEN_OPTION);
+            $query = ['page' => self::SLUG, 'ksef_cert' => 'seal'];
+        } catch (\Throwable $e) {
+            set_transient('polski_pro_ksef_settings_error', $e->getMessage(), 60);
+            $query = ['page' => self::SLUG, 'ksef_error' => '1'];
+        }
+
+        wp_safe_redirect(add_query_arg($query, admin_url('admin.php')));
+        exit;
+    }
+
+    /** "Download the request": a fresh, unsigned AuthTokenRequest for the seller NIP. */
+    public function handleSignRequest(): void
+    {
+        if (! current_user_can('manage_woocommerce') || ! wp_verify_nonce(sanitize_text_field(wp_unslash((string) ($_GET['_wpnonce'] ?? ''))), 'polski_pro_ksef_sign_request')) {
+            wp_die(esc_html__('Invalid request.', 'polski'));
+        }
+
+        try {
+            $xml = $this->wizardClient()->loginRequest();
+        } catch (\Throwable $e) {
+            set_transient('polski_pro_ksef_settings_error', $e->getMessage(), 60);
+            wp_safe_redirect(add_query_arg(['page' => self::SLUG, 'ksef_error' => '1'], admin_url('admin.php')));
+            exit;
+        }
+
+        nocache_headers();
+        header('Content-Type: application/xml; charset=utf-8');
+        header('Content-Disposition: attachment; filename="ksef-request-' . gmdate('Ymd-His') . '.xml"');
+        echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an XML download built by DOMDocument, not HTML.
+        exit;
+    }
+
+    /** "Get the certificate": the signed request goes to KSeF byte for byte. */
+    public function handleSigned(): void
+    {
+        if (
+            ! current_user_can('manage_woocommerce')
+            || ! isset($_POST['_wpnonce'])
+            || ! wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['_wpnonce'])), 'polski_pro_ksef_signed')
+        ) {
+            wp_die(esc_html__('Invalid request.', 'polski'));
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- a temp path checked by is_uploaded_file; the content must stay byte-exact for the signature.
+        $tmp = isset($_FILES['signed']['tmp_name']) ? (string) $_FILES['signed']['tmp_name'] : '';
+
+        try {
+            // A signed AuthTokenRequest is a few kilobytes; anything far larger is not one.
+            if ($tmp === '' || ! is_uploaded_file($tmp) || filesize($tmp) > 512 * 1024) {
+                throw new \RuntimeException(__('Choose the signed file you downloaded from gov.pl.', 'polski'));
+            }
+            $signed = (string) file_get_contents($tmp); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
+            if (! str_contains($signed, 'AuthTokenRequest') || ! str_contains($signed, 'Signature')) {
+                throw new \RuntimeException(__('This file is not a signed KSeF login request. Sign the downloaded request and upload the file gov.pl gives back.', 'polski'));
+            }
+            $issued = $this->wizardClient()->enrolCertificate($signed);
+            KSeFCredentials::save($issued['certificate'], $issued['private_key']);
+            delete_option('polski_pro_ksef_v2_upgrade');
+            delete_option(ApiClient::TOKEN_OPTION);
+            $query = ['page' => self::SLUG, 'ksef_cert' => 'issued'];
+        } catch (\Throwable $e) {
+            set_transient('polski_pro_ksef_settings_error', $e->getMessage(), 60);
+            $query = ['page' => self::SLUG, 'ksef_error' => '1'];
+        }
+
+        wp_safe_redirect(add_query_arg($query, admin_url('admin.php')));
+        exit;
+    }
+
+    /** A client with no stored identity: it only fetches challenges and enrols. */
+    private function wizardClient(): ApiClient
+    {
+        $nip = KSeFSyncService::configuredSellerNip();
+
+        if ($nip === '') {
+            throw new \RuntimeException(__('Set the seller NIP in the company details first.', 'polski')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- shown through esc_html.
+        }
+
+        $settings = get_option(self::OPTION, []);
+
+        return new ApiClient(is_array($settings) ? (string) ($settings['environment'] ?? 'test') : 'test', $nip, '', '');
     }
 
     /**
@@ -667,14 +842,19 @@ final class KSeFSettingsPage implements HasHooks
         $subject = is_array($parsed['subject'] ?? null) ? $parsed['subject'] : [];
         $validTo = (int) ($parsed['validTo_time_t'] ?? 0);
 
+        $note = KSeFCredentials::selfSigned($certificate)
+            ? ' ' . __('This is a test certificate: only the KSeF test environment accepts it.', 'polski')
+            : '';
+
         return sprintf(
-            '<p class="description">%s</p>',
+            '<p class="description">%s%s</p>',
             esc_html(sprintf(
                 /* translators: 1: certificate common name, 2: expiry date. */
                 __('Issued to %1$s, valid until %2$s.', 'polski'),
                 (string) ($subject['CN'] ?? $subject['O'] ?? '?'),
                 $validTo > 0 ? wp_date((string) get_option('date_format', 'Y-m-d'), $validTo) : '?',
             )),
+            esc_html($note),
         );
     }
 }

@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.59.9
+Stable tag: 1.60.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -427,6 +427,10 @@ Admin feedback and deactivation answers stay in WordPress.
 9. The KSeF column on the WooCommerce orders list: a dash for orders not flagged for KSeF, an amber dot for a flagged order awaiting an invoice, a green dot once an integration records the invoice as accepted.
 
 == Changelog ==
+
+= 1.60.0 =
+* Added: a KSeF certificate without Aplikacja Podatnika (Polski, KSeF). Download a login request, sign it with Profil Zaufany on gov.pl and upload it: the shop asks KSeF for an Authentication certificate in your name and stores it with a key created on your server. A sole trader can sign with their own Profil Zaufany; in a company the signer needs KSeF permissions for the shop NIP.
+* Added: "Create a test certificate" in the test environment, a self-signed certificate for the seller NIP, so a test invoice can go to KSeF TEST without any documents.
 
 = 1.59.9 =
 * Changed: the plugin description now says that invoices are sent to KSeF 2.0 in the free plugin, and no longer lists the JPK_FA report, which comes with Polski PRO.
