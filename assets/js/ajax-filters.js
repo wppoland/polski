@@ -160,7 +160,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.querySelectorAll(selector).forEach(closeMobilePanel);
 
-        if (!shopContainer || !document.querySelector('ul.products')) {
+        // Only this site's own pages may be swapped into the live document.
+        if (url.origin !== window.location.origin || !shopContainer || !document.querySelector('ul.products')) {
             window.location.href = url.toString();
             return;
         }

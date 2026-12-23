@@ -2,6 +2,12 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.60.2 =
+* Security (medium): a shop manager could make the page compliance scanners (cookie banner and accessibility checks) request any address, including hosts on the server's internal network. The scanners now read only the shop's own pages.
+* Security (medium): with AJAX filters on, a post author could place a link or form in a post that, once clicked by an administrator or editor, loaded content from another site into the page and ran script in the shop's origin. Filters now update the page only from the shop's own address.
+* Security (low): with the cookie banner on, a post author could make the content blocker load a frame from any website for visitors who accepted marketing cookies. Only the known embed providers (YouTube, Vimeo, Google Maps, OpenStreetMap, SoundCloud) are loaded now, matched by host.
+* Security (low): with expert reviews on, any author could publish a rated expert review on any product. Writing expert reviews now takes the product editing capabilities (shop manager or administrator).
+
 = 1.60.1 =
 * Security (high): a shop manager, or any other user who may not post unfiltered HTML, could save Custom Integrations snippets and consent scripts that then ran in the browser of every visitor, administrators included. Only users with the unfiltered_html capability can change them now.
 

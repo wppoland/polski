@@ -19,6 +19,18 @@ final class PageComplianceServiceTest extends TestCase
         $this->service = new PageComplianceService();
     }
 
+    public function testScansOnlyFetchTheShopsOwnHost(): void
+    {
+        $GLOBALS['polski_http_calls'] = [];
+        $GLOBALS['polski_http_queue'] = [];
+        $fetch = new \ReflectionMethod(PageComplianceService::class, 'fetchUrl');
+
+        $fetch->invoke($this->service, 'http://169.254.169.254/latest/meta-data/');
+
+        self::assertSame('https://example.test/', $GLOBALS['polski_http_calls'][0][1]);
+        self::assertTrue($GLOBALS['polski_http_calls'][0][2]['reject_unsafe_urls']);
+    }
+
     public function testNormalizeStripsDiacriticsAndLowercases(): void
     {
         $out = $this->service->normalize('Polityka Prywatności - RODO');

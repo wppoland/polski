@@ -165,6 +165,11 @@ final class PageComplianceService implements HasHooks
 
     private function fetchUrl(string $url): string
     {
+        // Scans read the shop's own pages only; any other host falls back to the home page.
+        if (wp_parse_url($url, PHP_URL_HOST) !== wp_parse_url(home_url(), PHP_URL_HOST)) {
+            $url = (string) home_url('/');
+        }
+
         $cached = get_transient(self::COOKIE_SCAN_TRANSIENT . '_' . md5($url));
 
         if (is_string($cached)) {
@@ -177,6 +182,7 @@ final class PageComplianceService implements HasHooks
             'redirection' => 3,
             'user-agent' => 'polski-page-compliance/1.0',
             'sslverify' => true,
+            'reject_unsafe_urls' => true,
         ]);
 
         if (is_wp_error($response)) {

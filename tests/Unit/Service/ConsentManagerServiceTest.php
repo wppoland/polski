@@ -33,11 +33,16 @@ final class ConsentManagerServiceTest extends TestCase
     {
         self::assertNull($this->service->detectEmbedProvider('https://example.com/internal-frame'));
         self::assertNull($this->service->detectEmbedProvider('/relative-path/frame.html'));
+        self::assertNull($this->service->detectEmbedProvider('https://attacker.example/?youtube.com'));
+        self::assertNull($this->service->detectEmbedProvider('https://youtube.com.attacker.example/embed'));
+        self::assertNull($this->service->detectEmbedProvider('https://www.google.com/search?q=maps'));
+        self::assertNull($this->service->detectEmbedProvider('https://sites.google.com/maps/fake-login'));
+        self::assertNull($this->service->detectEmbedProvider('https://docs.google.com/forms/d/x/viewform'));
     }
 
     public function testParseIframeAttrsKeepsOnlyEmbedAttributes(): void
     {
-        $attrs = $this->service->parseIframeAttrs('width="560" title="Demo" onload="alert(1)" srcdoc="<script>x</script>" allowfullscreen');
+        $attrs = $this->service->parseIframeAttrs('width="560" title="Demo" onload="alert(1)" srcdoc="<script>x</script>" allowfullscreen style="position:fixed" class="x" id="y" name="z"');
 
         self::assertSame(['width' => '560', 'title' => 'Demo', 'allowfullscreen' => ''], $attrs);
     }
