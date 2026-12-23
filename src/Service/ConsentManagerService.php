@@ -35,7 +35,7 @@ use const Polski\VERSION;
 final class ConsentManagerService implements HasHooks
 {
     /** Iframe attributes carried over when a blocked embed is restored. */
-    private const EMBED_ATTRS = ['width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'referrerpolicy', 'name', 'class', 'id', 'style'];
+    private const EMBED_ATTRS = ['width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'referrerpolicy'];
 
     use SettingsCacheable;
 
@@ -339,6 +339,7 @@ final class ConsentManagerService implements HasHooks
         'youtu.be' => 'YouTube',
         'vimeo.com' => 'Vimeo',
         'google.com/maps' => 'Google Maps',
+        'www.google.com/maps' => 'Google Maps',
         'maps.google.com' => 'Google Maps',
         'openstreetmap.org' => 'OpenStreetMap',
         'soundcloud.com' => 'SoundCloud',
@@ -423,7 +424,8 @@ final class ConsentManagerService implements HasHooks
         $path = (string) wp_parse_url($src, PHP_URL_PATH);
         foreach (self::KNOWN_EMBED_PROVIDERS as $known => $name) {
             [$knownHost, $knownPath] = array_pad(explode('/', $known, 2), 2, '');
-            $hostMatches = $host === $knownHost || str_ends_with($host, '.' . $knownHost);
+            // A path entry names one exact host: *.google.com also serves Sites and Forms, which authors control.
+            $hostMatches = $host === $knownHost || ($knownPath === '' && str_ends_with($host, '.' . $knownHost));
             if ($hostMatches && ($knownPath === '' || str_starts_with($path, '/' . $knownPath))) {
                 return $name;
             }
@@ -489,10 +491,7 @@ final class ConsentManagerService implements HasHooks
             'consentModeMap' => self::CONSENT_MODE_MAP,
             'restUrl' => esc_url_raw(rest_url('polski/v1/consent')),
             'nonce' => wp_create_nonce('wp_rest'),
-            'embedHosts' => array_values(array_unique(array_map(
-                static fn (string $known): string => explode('/', $known, 2)[0],
-                array_keys(self::KNOWN_EMBED_PROVIDERS),
-            ))),
+            'embedHosts' => array_keys(self::KNOWN_EMBED_PROVIDERS),
         ];
     }
 
@@ -543,14 +542,18 @@ final class ConsentManagerService implements HasHooks
 (function () {
     var cfg = window.polskiConsent || {};
 
-    var embedAttrs = ['width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'referrerpolicy', 'name', 'class', 'id', 'style'];
+    var embedAttrs = ['width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'referrerpolicy'];
     var embedHosts = cfg.embedHosts || [];
 
     function isKnownEmbed(src) {
-        var h;
-        try { h = new URL(src).hostname.toLowerCase(); } catch (err) { return false; }
+        var u;
+        try { u = new URL(src); } catch (err) { return false; }
+        var h = u.hostname.toLowerCase();
         for (var j = 0; j < embedHosts.length; j++) {
-            if (h === embedHosts[j] || h.slice(-(embedHosts[j].length + 1)) === '.' + embedHosts[j]) { return true; }
+            // Same rule as detectEmbedProvider(): an entry with a path matches its exact host only.
+            var cut = embedHosts[j].indexOf('/');
+            var kh = cut === -1 ? embedHosts[j] : embedHosts[j].slice(0, cut);
+            if (cut === -1 ? (h === kh || h.slice(-(kh.length + 1)) === '.' + kh) : (h === kh && u.pathname.indexOf(embedHosts[j].slice(cut)) === 0)) { return true; }
         }
         return false;
     }
