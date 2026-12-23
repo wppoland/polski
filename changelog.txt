@@ -2,6 +2,9 @@
 
 Complete release history for Polski for WooCommerce. The plugin page on WordPress.org lists only the most recent releases; this file keeps the full record.
 
+= 1.60.1 =
+* Security (high): a shop manager, or any other user who may not post unfiltered HTML, could save Custom Integrations snippets and consent scripts that then ran in the browser of every visitor, administrators included. Only users with the unfiltered_html capability can change them now.
+
 = 1.60.0 =
 * Added: a KSeF certificate without Aplikacja Podatnika (Polski, KSeF). Download a login request, sign it with Profil Zaufany on gov.pl and upload it: the shop asks KSeF for an Authentication certificate in your name and stores it with a key created on your server. A sole trader can sign with their own Profil Zaufany; in a company the signer needs KSeF permissions for the shop NIP.
 * Added: "Create a test certificate" in the test environment, a self-signed certificate for the seller NIP, so a test invoice can go to KSeF TEST without any documents.

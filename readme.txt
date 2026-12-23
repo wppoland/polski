@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.60.0
+Stable tag: 1.60.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -428,6 +428,9 @@ Admin feedback and deactivation answers stay in WordPress.
 
 == Changelog ==
 
+= 1.60.1 =
+* Security (high): a shop manager, or any other user who may not post unfiltered HTML, could save Custom Integrations snippets and consent scripts that then ran in the browser of every visitor, administrators included. Only users with the unfiltered_html capability can change them now.
+
 = 1.60.0 =
 * Added: a KSeF certificate without Aplikacja Podatnika (Polski, KSeF). Download a login request, sign it with Profil Zaufany on gov.pl and upload it: the shop asks KSeF for an Authentication certificate in your name and stores it with a key created on your server. A sole trader can sign with their own Profil Zaufany; in a company the signer needs KSeF permissions for the shop NIP.
 * Added: "Create a test certificate" in the test environment, a self-signed certificate for the seller NIP, so a test invoice can go to KSeF TEST without any documents.
@@ -650,6 +653,9 @@ and in changelog.txt inside the plugin folder. WordPress.org silently truncates
 a changelog over 5000 words, which is why this one is kept short on purpose.
 
 == Upgrade Notice ==
+
+= 1.60.1 =
+Security release. Default installations are exposed only when someone with the Shop manager role, or another role without unfiltered HTML, is not fully trusted. Update, nothing else to do.
 
 = 1.45.2 =
 Security release. Default installations are not exposed: it matters only when the cookie consent module is on and someone you do not fully trust can publish posts. Update, nothing else to do.

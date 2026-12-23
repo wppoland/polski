@@ -289,6 +289,10 @@ final class SettingsController extends RestController implements HasHooks
             // sanitizer is strictly typed, so normalize to avoid a TypeError.
             $input = [];
         }
+        if (! current_user_can('unfiltered_html')) {
+            // Code fields print raw on the storefront; settingsArray keeps the stored value for missing keys.
+            unset($input['snippets'], $input['scripts_analytics'], $input['scripts_marketing'], $input['scripts_preferences']);
+        }
         $stored = get_option($optionKey, []);
         $sanitized = Sanitizer::settingsArray(
             $input,
