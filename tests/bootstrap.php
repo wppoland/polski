@@ -52,6 +52,15 @@ if (! function_exists('get_option')) {
     }
 }
 
+if (! function_exists('current_user_can')) {
+    function current_user_can(string $capability, mixed ...$args): bool
+    {
+        unset($args);
+
+        return in_array($capability, $GLOBALS['polski_test_caps'] ?? [], true);
+    }
+}
+
 if (! function_exists('update_option')) {
     function update_option(string $option, mixed $value, string|bool $autoload = 'yes'): bool
     {

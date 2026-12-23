@@ -2432,6 +2432,8 @@ final class ModulesPage implements HasHooks
         $categories = $this->consentCategoryOptions();
         $uid = 'polski-ci-' . wp_rand();
 
+        // Snippets print raw on the storefront, so only unfiltered_html users may edit them.
+        echo '<fieldset' . (current_user_can('unfiltered_html') ? '' : ' disabled') . '>';
         echo '<div class="polski-repeater" data-polski-repeater="integration" id="' . esc_attr($uid) . '">';
         echo '<input type="hidden" name="' . esc_attr($inputName) . '" value="" data-polski-repeater-store>';
         echo '<div data-polski-repeater-rows>';
@@ -2450,6 +2452,7 @@ final class ModulesPage implements HasHooks
             esc_html__('Add snippet', 'polski'),
         );
         echo '</div>';
+        echo '</fieldset>';
 
         $this->printRepeaterScript($uid);
     }
@@ -2778,7 +2781,7 @@ final class ModulesPage implements HasHooks
                 $field = $item['field'];
                 $fKey = $item['fieldKey'];
 
-                if (($field['type'] ?? '') === 'code' && ! current_user_can('unfiltered_html')) {
+                if (in_array($field['type'] ?? '', ['code', 'integration_repeater'], true) && ! current_user_can('unfiltered_html')) {
                     // The field is read-only for this user; keep the stored code.
                     continue;
                 }
