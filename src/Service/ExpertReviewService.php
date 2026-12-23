@@ -65,7 +65,9 @@ final class ExpertReviewService implements HasHooks
             'show_in_menu' => 'edit.php?post_type=product',
             'supports' => ['title', 'editor', 'thumbnail', 'author'],
             'menu_icon' => 'dashicons-star-filled',
-            'capability_type' => 'post',
+            // Reviews publish onto products, so writing one takes the product capabilities.
+            'capability_type' => 'product',
+            'map_meta_cap' => true,
         ]);
     }
 

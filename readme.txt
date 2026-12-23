@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.60.1
+Stable tag: 1.60.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -428,6 +428,12 @@ Admin feedback and deactivation answers stay in WordPress.
 
 == Changelog ==
 
+= 1.60.2 =
+* Security (medium): a shop manager could make the page compliance scanners (cookie banner and accessibility checks) request any address, including hosts on the server's internal network. The scanners now read only the shop's own pages.
+* Security (medium): with AJAX filters on, a post author could place a link or form in a post that, once clicked by an administrator or editor, loaded content from another site into the page and ran script in the shop's origin. Filters now update the page only from the shop's own address.
+* Security (low): with the cookie banner on, a post author could make the content blocker load a frame from any website for visitors who accepted marketing cookies. Only the known embed providers (YouTube, Vimeo, Google Maps, OpenStreetMap, SoundCloud) are loaded now, matched by host.
+* Security (low): with expert reviews on, any author could publish a rated expert review on any product. Writing expert reviews now takes the product editing capabilities (shop manager or administrator).
+
 = 1.60.1 =
 * Security (high): a shop manager, or any other user who may not post unfiltered HTML, could save Custom Integrations snippets and consent scripts that then ran in the browser of every visitor, administrators included. Only users with the unfiltered_html capability can change them now.
 
@@ -641,18 +647,15 @@ Admin feedback and deactivation answers stay in WordPress.
 = 1.43.9 =
 * Fix: uninstalling the free plugin with data removal enabled no longer drops the invoices table while Polski PRO is installed. Both editions write invoices to it, so it stays until the last of the two is uninstalled; the invoice lines table now goes with it.
 
-= 1.43.8 =
-* Security (low): uninstalling the free plugin with data removal enabled no longer deletes the gift cards, affiliates, subscriptions and other data Polski PRO keeps under the polski_ prefix while PRO is installed. PRO removes that data itself when it is uninstalled.
-
-= 1.43.7 =
-* Fix: the site could fatal ("Unknown named parameter $sendNotification") when Plogins Waitlist or another Plogins plugin with a different copy of the shared library was active. Polski now bundles its own copy under its own namespace instead of the shared Composer package.
-
 Only the most recent releases are listed here. The full history is on the plugin's changelog
 page, [plogins.com/polski/changelog/](https://plogins.com/polski/changelog/),
 and in changelog.txt inside the plugin folder. WordPress.org silently truncates
 a changelog over 5000 words, which is why this one is kept short on purpose.
 
 == Upgrade Notice ==
+
+= 1.60.2 =
+Security release. Default installations are exposed only if a shop manager is not fully trusted; the other fixes apply when AJAX filters, the cookie banner or expert reviews are on. Update, nothing else to do.
 
 = 1.60.1 =
 Security release. Default installations are exposed only when someone with the Shop manager role, or another role without unfiltered HTML, is not fully trusted. Update, nothing else to do.

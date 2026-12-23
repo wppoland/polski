@@ -419,9 +419,12 @@ final class ConsentManagerService implements HasHooks
 
     public function detectEmbedProvider(string $src): ?string
     {
-        $lower = strtolower($src);
-        foreach (self::KNOWN_EMBED_PROVIDERS as $host => $name) {
-            if (str_contains($lower, $host)) {
+        $host = strtolower((string) wp_parse_url($src, PHP_URL_HOST));
+        $path = (string) wp_parse_url($src, PHP_URL_PATH);
+        foreach (self::KNOWN_EMBED_PROVIDERS as $known => $name) {
+            [$knownHost, $knownPath] = array_pad(explode('/', $known, 2), 2, '');
+            $hostMatches = $host === $knownHost || str_ends_with($host, '.' . $knownHost);
+            if ($hostMatches && ($knownPath === '' || str_starts_with($path, '/' . $knownPath))) {
                 return $name;
             }
         }
@@ -486,6 +489,10 @@ final class ConsentManagerService implements HasHooks
             'consentModeMap' => self::CONSENT_MODE_MAP,
             'restUrl' => esc_url_raw(rest_url('polski/v1/consent')),
             'nonce' => wp_create_nonce('wp_rest'),
+            'embedHosts' => array_values(array_unique(array_map(
+                static fn (string $known): string => explode('/', $known, 2)[0],
+                array_keys(self::KNOWN_EMBED_PROVIDERS),
+            ))),
         ];
     }
 
@@ -537,6 +544,16 @@ final class ConsentManagerService implements HasHooks
     var cfg = window.polskiConsent || {};
 
     var embedAttrs = ['width', 'height', 'title', 'allow', 'allowfullscreen', 'frameborder', 'referrerpolicy', 'name', 'class', 'id', 'style'];
+    var embedHosts = cfg.embedHosts || [];
+
+    function isKnownEmbed(src) {
+        var h;
+        try { h = new URL(src).hostname.toLowerCase(); } catch (err) { return false; }
+        for (var j = 0; j < embedHosts.length; j++) {
+            if (h === embedHosts[j] || h.slice(-(embedHosts[j].length + 1)) === '.' + embedHosts[j]) { return true; }
+        }
+        return false;
+    }
 
     function unblockEmbeds(granted, single) {
         var targets = single ? [single] : document.querySelectorAll('.polski-content-blocker');
@@ -548,7 +565,7 @@ final class ConsentManagerService implements HasHooks
             }
             var src = b.getAttribute('data-polski-src');
             // The blocker markup can be written by any post author (class and data-* pass kses), so trust nothing in it.
-            if (!src || !/^https?:\/\//i.test(src)) { continue; }
+            if (!src || !/^https?:\/\//i.test(src) || !isKnownEmbed(src)) { continue; }
             var iframe = document.createElement('iframe');
             iframe.src = src;
             var rawAttrs = b.getAttribute('data-polski-attrs');

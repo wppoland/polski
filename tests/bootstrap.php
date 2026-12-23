@@ -122,6 +122,13 @@ if (! function_exists('esc_attr')) {
     }
 }
 
+if (! function_exists('wp_parse_url')) {
+    function wp_parse_url(string $url, int $component = -1): mixed
+    {
+        return parse_url($url, $component);
+    }
+}
+
 if (! function_exists('esc_url')) {
     function esc_url(string $url): string
     {

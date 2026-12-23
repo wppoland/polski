@@ -33,6 +33,9 @@ final class ConsentManagerServiceTest extends TestCase
     {
         self::assertNull($this->service->detectEmbedProvider('https://example.com/internal-frame'));
         self::assertNull($this->service->detectEmbedProvider('/relative-path/frame.html'));
+        self::assertNull($this->service->detectEmbedProvider('https://attacker.example/?youtube.com'));
+        self::assertNull($this->service->detectEmbedProvider('https://youtube.com.attacker.example/embed'));
+        self::assertNull($this->service->detectEmbedProvider('https://www.google.com/search?q=maps'));
     }
 
     public function testParseIframeAttrsKeepsOnlyEmbedAttributes(): void
