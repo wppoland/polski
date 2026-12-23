@@ -162,7 +162,9 @@ final class ExpertReviewService implements HasHooks
 
         $productId = isset($_POST['expert_review_product_id']) ? absint(wp_unslash($_POST['expert_review_product_id'])) : 0;
         // Attaching a review publishes onto that product, so the user must be allowed to edit it.
-        if ($productId > 0 && ! current_user_can('edit_post', $productId)) {
+        $postType = $productId > 0 ? get_post_type($productId) : '';
+        $targetId = $postType === 'product_variation' ? (int) wp_get_post_parent_id($productId) : $productId;
+        if ($productId > 0 && (! in_array($postType, ['product', 'product_variation'], true) || $targetId <= 0 || ! current_user_can('edit_post', $targetId))) {
             return;
         }
         $ratingInput = isset($_POST['expert_review_rating']) ? sanitize_text_field((string) wp_unslash($_POST['expert_review_rating'])) : '0';
