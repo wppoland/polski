@@ -3,7 +3,7 @@ Contributors: motylanogha
 Tags: faktury, jpk, ksef, gpsr, polish
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.60.2
+Stable tag: 1.60.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -428,6 +428,10 @@ Admin feedback and deactivation answers stay in WordPress.
 
 == Changelog ==
 
+= 1.60.3 =
+* Security (low): logged-in customers could sign up an unverified account address to restock waitlists without any limit, and an expert review could be attached to a post that is not a product. Own-address signups now have a per-account cap and reviews only attach to products the user can edit.
+* Security (low): restock waitlist signups from guests now have the same per-visitor and per-address caps as the standalone waitlist plugin.
+
 = 1.60.2 =
 * Security (medium): a shop manager could make the page compliance scanners (cookie banner and accessibility checks) request any address, including hosts on the server's internal network. The scanners now read only the shop's own pages.
 * Security (medium): with AJAX filters on, a post author could place a link or form in a post that, once clicked by an administrator or editor, loaded content from another site into the page and ran script in the shop's origin. Filters now update the page only from the shop's own address.
@@ -653,6 +657,9 @@ and in changelog.txt inside the plugin folder. WordPress.org silently truncates
 a changelog over 5000 words, which is why this one is kept short on purpose.
 
 == Upgrade Notice ==
+
+= 1.60.3 =
+Security release. Default installs are not exposed beyond unsolicited waitlist signups; nothing beyond updating is needed.
 
 = 1.60.2 =
 Security release. Default installations are exposed only if a shop manager is not fully trusted; the other fixes apply when AJAX filters, the cookie banner or expert reviews are on. Update, nothing else to do.
